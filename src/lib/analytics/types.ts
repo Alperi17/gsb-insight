@@ -1,0 +1,62 @@
+export type AnalyticsProvenance = "real" | "synthetic" | "mixed" | "unavailable";
+export type AnalyticsFormat = "number" | "percent" | "hours";
+
+export type DistrictMetrics = {
+  district: string;
+  facilities: { total: number; typeDiversity: number };
+  dormitories: { total: number; capacity: number; currentOccupancy: number; averageOccupancyRate: number };
+  events: { total: number; capacity: number; participants: number; averageParticipationRate: number };
+  youthCenters: { total: number; capacity: number; activities: number; participants: number };
+  sportBranches: { diversity: number; coaches: number; athletes: number };
+  personnel: { total: number };
+};
+
+export type ComparisonMetric = {
+  key: string;
+  label: string;
+  format: AnalyticsFormat;
+  provenance: AnalyticsProvenance;
+  values: Record<string, number | null>;
+};
+
+export type ComparisonSection = {
+  key: string;
+  label: string;
+  metrics: ComparisonMetric[];
+};
+
+export type AnalyticsCharts = {
+  facilities: Array<{ district: string; total: number }>;
+  dormitories: Array<{ district: string; capacity: number; currentOccupancy: number }>;
+  events: Array<{ district: string; participants: number }>;
+  sportBranches: Array<{ district: string; diversity: number; coaches: number }>;
+  personnel: Array<{ district: string; total: number }>;
+};
+
+export type AnalyticsInsight = {
+  key: string;
+  text: string;
+  provenance: AnalyticsProvenance;
+};
+
+export type SupportTicketCoverage = {
+  districtBreakdownAvailable: false;
+  reason: string;
+  provinceTotals: {
+    total: number;
+    open: number;
+    completed: number;
+    averageResolutionHours: number | null;
+  };
+};
+
+export type DistrictAnalyticsResponse = {
+  availableDistricts: string[];
+  selectedDistricts: string[];
+  districts: DistrictMetrics[];
+  comparisonSections: ComparisonSection[];
+  charts: AnalyticsCharts;
+  insights: AnalyticsInsight[];
+  supportTickets: SupportTicketCoverage;
+  generatedAt: string;
+};
