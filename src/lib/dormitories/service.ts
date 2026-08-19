@@ -7,6 +7,7 @@ import type { DormitoryQuery, DormitoryResponse, DormitoryRow } from "@/lib/dorm
 import { calculateDormitoryOccupancyMetrics } from "@/lib/metrics/dormitory";
 import type { SearchParamRecord } from "@/lib/modules/query";
 import { boundedPage, firstParam, positiveInteger } from "@/lib/modules/query";
+import { deduplicateSelectOptions } from "@/lib/modules/options";
 
 const genderLabels: Record<DormitoryGender, string> = { KIZ: "Kız", ERKEK: "Erkek", KARMA: "Karma" };
 
@@ -75,8 +76,8 @@ export async function getDormitories(query: DormitoryQuery): Promise<DormitoryRe
   return {
     items: rows.slice(start, start + query.pageSize),
     filters: {
-      districts: districts.map((item) => ({ label: item.district, value: item.district })),
-      genders: Object.entries(genderLabels).map(([value, label]) => ({ value, label })),
+      districts: deduplicateSelectOptions(districts.map((item) => ({ label: item.district, value: item.district }))),
+      genders: deduplicateSelectOptions(Object.entries(genderLabels).map(([value, label]) => ({ value, label }))),
     },
     chart: rows.map((row) => ({ name: row.name.replace(" Öğrenci Yurdu", ""), value: row.occupancyRate })),
     pagination: { page, pageSize: query.pageSize, total, totalPages },

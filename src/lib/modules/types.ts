@@ -6,6 +6,7 @@ export type PaginationMeta = {
 };
 
 export type SelectOption = {
+  key?: string | number;
   label: string;
   value: string;
 };

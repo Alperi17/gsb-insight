@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { SearchParamRecord } from "@/lib/modules/query";
 import { boundedPage, firstParam, positiveInteger } from "@/lib/modules/query";
+import { deduplicateSelectOptions } from "@/lib/modules/options";
 import { prisma } from "@/lib/db";
 import type { FacilityQuery, FacilityResponse, FacilityRow } from "@/lib/facilities/types";
 
@@ -77,9 +78,9 @@ export async function getFacilities(query: FacilityQuery): Promise<FacilityRespo
   return {
     items,
     filters: {
-      districts: districts.map((item) => ({ label: item.district, value: item.district })),
-      types: types.map((item) => ({ label: item.facilityType, value: item.facilityType })),
-      ownerships: ownerships.flatMap((item) => item.ownership ? [{ label: item.ownership, value: item.ownership }] : []),
+      districts: deduplicateSelectOptions(districts.map((item) => ({ label: item.district, value: item.district }))),
+      types: deduplicateSelectOptions(types.map((item) => ({ label: item.facilityType, value: item.facilityType }))),
+      ownerships: deduplicateSelectOptions(ownerships.flatMap((item) => item.ownership ? [{ label: item.ownership, value: item.ownership }] : [])),
       minimumYear: yearRange._min.constructionYear,
       maximumYear: yearRange._max.constructionYear,
     },
