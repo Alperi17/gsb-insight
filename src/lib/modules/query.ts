@@ -27,3 +27,13 @@ export function queryString(params: SearchParamRecord, overrides: Record<string,
 
   return query.toString();
 }
+
+export function createReturnPath(basePath: string, params: SearchParamRecord) {
+  const query = queryString(params);
+  return query ? `${basePath}?${query}` : basePath;
+}
+
+export function safeReturnPath(value: string | string[] | undefined, basePath: string) {
+  const candidate = firstParam(value);
+  return candidate === basePath || candidate.startsWith(`${basePath}?`) ? candidate : basePath;
+}

@@ -17,3 +17,23 @@ export type DormitoryRow = {
 };
 export type DormitoryFilters = { districts: SelectOption[]; genders: SelectOption[] };
 export type DormitoryResponse = ModuleResponse<DormitoryRow, DormitoryFilters, NamedValue[]>;
+
+export type DormitoryOccupancySnapshotDetail = {
+  id: number;
+  snapshotDate: string;
+  currentOccupancy: number;
+  emptyCapacity: number;
+  occupancyRate: number;
+  isSynthetic: boolean;
+};
+
+export type DormitoryDetail = {
+  id: number;
+  name: string;
+  district: string;
+  gender: string;
+  capacity: number;
+  source: string;
+  isSynthetic: boolean;
+  snapshots: DormitoryOccupancySnapshotDetail[];
+};

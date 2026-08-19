@@ -36,3 +36,29 @@ export type FacilityFilterOptions = {
 };
 
 export type FacilityResponse = ModuleResponse<FacilityRow, FacilityFilterOptions, NamedValue[]>;
+
+export type FacilityDetail = {
+  id: number;
+  sequenceNumber: number;
+  name: string;
+  district: string;
+  facilityType: string;
+  address: string | null;
+  constructionYear: number | null;
+  ownership: string | null;
+  owner: string | null;
+  blockNumber: string | null;
+  parcelNumber: string | null;
+  allocationStartDate: string | null;
+  allocationDuration: string | null;
+  allocationEndDate: string | null;
+  operatingInstitution: string | null;
+  source: string;
+  isSynthetic: boolean;
+  sportBranches: {
+    id: number;
+    name: string;
+    athleteCount: number;
+    metricIsSynthetic: boolean;
+  }[];
+};

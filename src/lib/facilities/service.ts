@@ -6,7 +6,7 @@ import { boundedPage, firstParam, positiveInteger } from "@/lib/modules/query";
 import { deduplicateSelectOptions } from "@/lib/modules/options";
 import { parseSort, sortRows } from "@/lib/modules/sorting";
 import { prisma } from "@/lib/db";
-import type { FacilityQuery, FacilityResponse, FacilityRow } from "@/lib/facilities/types";
+import type { FacilityDetail, FacilityQuery, FacilityResponse, FacilityRow } from "@/lib/facilities/types";
 
 const DEFAULT_PAGE_SIZE = 10;
 
@@ -108,4 +108,53 @@ export async function getFacilities(query: FacilityQuery): Promise<FacilityRespo
 export async function getAllFacilities(query: FacilityQuery): Promise<FacilityRow[]> {
   const rows = await prisma.facility.findMany({ where: facilityWhere(query), select: facilitySelect, orderBy: { sequenceNumber: "asc" } });
   return sortFacilities(rows, query);
+}
+
+export async function getFacilityDetail(id: number): Promise<FacilityDetail | null> {
+  const facility = await prisma.facility.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      sequenceNumber: true,
+      name: true,
+      district: true,
+      facilityType: true,
+      address: true,
+      constructionYear: true,
+      ownership: true,
+      owner: true,
+      blockNumber: true,
+      parcelNumber: true,
+      allocationStartDate: true,
+      allocationDuration: true,
+      allocationEndDate: true,
+      operatingInstitution: true,
+      source: true,
+      isSynthetic: true,
+      sportBranchMetrics: {
+        select: {
+          athleteCount: true,
+          isSynthetic: true,
+          sportBranch: { select: { id: true, name: true } },
+        },
+      },
+    },
+  });
+
+  if (!facility) return null;
+  const { sportBranchMetrics, ...record } = facility;
+
+  return {
+    ...record,
+    allocationStartDate: facility.allocationStartDate?.toISOString() ?? null,
+    allocationEndDate: facility.allocationEndDate?.toISOString() ?? null,
+    sportBranches: sportBranchMetrics
+      .map((metric) => ({
+        id: metric.sportBranch.id,
+        name: metric.sportBranch.name,
+        athleteCount: metric.athleteCount,
+        metricIsSynthetic: metric.isSynthetic,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, "tr")),
+  };
 }

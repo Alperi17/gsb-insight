@@ -3,7 +3,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { DormitoryGender } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
-import type { DormitoryQuery, DormitoryResponse, DormitoryRow } from "@/lib/dormitories/types";
+import type { DormitoryDetail, DormitoryQuery, DormitoryResponse, DormitoryRow } from "@/lib/dormitories/types";
 import { calculateDormitoryOccupancyMetrics } from "@/lib/metrics/dormitory";
 import type { SearchParamRecord } from "@/lib/modules/query";
 import { boundedPage, firstParam, positiveInteger } from "@/lib/modules/query";
@@ -104,4 +104,39 @@ export async function getAllDormitories(query: DormitoryQuery) {
     emptyCapacity: (row) => row.emptyCapacity, occupancyRate: (row) => row.occupancyRate,
   };
   return query.sort ? sortRows(rows, selectors[query.sort], query.order) : rows;
+}
+
+export async function getDormitoryDetail(id: number): Promise<DormitoryDetail | null> {
+  const dormitory = await prisma.dormitory.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      district: true,
+      gender: true,
+      capacity: true,
+      source: true,
+      isSynthetic: true,
+      snapshots: {
+        orderBy: { snapshotDate: "desc" },
+        select: { id: true, snapshotDate: true, currentOccupancy: true, isSynthetic: true },
+      },
+    },
+  });
+
+  if (!dormitory) return null;
+
+  return {
+    ...dormitory,
+    gender: genderLabels[dormitory.gender],
+    snapshots: dormitory.snapshots.map((snapshot) => {
+      const metrics = calculateDormitoryOccupancyMetrics(dormitory.capacity, snapshot.currentOccupancy);
+      return {
+        ...snapshot,
+        snapshotDate: snapshot.snapshotDate.toISOString(),
+        emptyCapacity: metrics.emptyCapacity,
+        occupancyRate: Math.round(metrics.occupancyRate * 10) / 10,
+      };
+    }),
+  };
 }

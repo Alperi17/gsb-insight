@@ -1,4 +1,6 @@
 import { ChartPanel } from "@/components/dashboard/chart-panel";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { DataTable, type DataTableColumn } from "@/components/modules/data-table";
 import { FilterBar } from "@/components/modules/filter-bar";
 import { ModuleHeader } from "@/components/modules/module-header";
@@ -7,11 +9,11 @@ import { SimpleBarChart } from "@/components/modules/simple-bar-chart";
 import { getFacilities, parseFacilityQuery } from "@/lib/facilities/service";
 import type { FacilityRow } from "@/lib/facilities/types";
 import type { SearchParamRecord } from "@/lib/modules/query";
-import { queryString } from "@/lib/modules/query";
+import { createReturnPath, queryString } from "@/lib/modules/query";
 
 export const dynamic = "force-dynamic";
 
-const columns: DataTableColumn<FacilityRow>[] = [
+function createColumns(returnPath: string): DataTableColumn<FacilityRow>[] { return [
   { key: "sequence", header: "No", sortKey: "sequenceNumber", className: "w-16 tabular-nums", render: (row) => row.sequenceNumber },
   { key: "name", header: "Tesis", sortKey: "name", render: (row) => <div><p className="font-medium text-slate-900">{row.name}</p><p className="mt-0.5 text-xs text-slate-400">{row.operatingInstitution ?? "İşleten kurum belirtilmemiş"}</p></div> },
   { key: "district", header: "İlçe", sortKey: "district", render: (row) => row.district },
@@ -19,13 +21,15 @@ const columns: DataTableColumn<FacilityRow>[] = [
   { key: "year", header: "Yapım yılı", sortKey: "constructionYear", className: "tabular-nums", render: (row) => row.constructionYear ?? "—" },
   { key: "ownership", header: "Mülkiyet", sortKey: "ownership", render: (row) => row.ownership ?? "—" },
   { key: "source", header: "Veri", render: (row) => <span className="rounded bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">{row.isSynthetic ? "Sentetik" : "Gerçek"}</span> },
-];
+  { key: "detail", header: "", className: "w-24", render: (row) => <Link href={`/tesisler/${row.id}?returnTo=${encodeURIComponent(returnPath)}`} className="inline-flex items-center gap-1.5 font-medium text-blue-700 hover:text-blue-900">Detay<ArrowUpRight className="size-3.5" aria-hidden="true" /></Link> },
+]; }
 
 export default async function FacilitiesPage({ searchParams }: { searchParams: Promise<SearchParamRecord> }) {
   const params = await searchParams;
   const query = parseFacilityQuery(params);
   const data = await getFacilities(query);
   const exportQuery = queryString(params, { page: undefined, pageSize: undefined });
+  const columns = createColumns(createReturnPath("/tesisler", params));
 
   return <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
     <ModuleHeader title="Spor Tesisleri" description="Çanakkale genelindeki spor tesislerinin gerçek Excel kayıtları." count={data.pagination.total} provenance="real" exportHref={`/api/facilities/export?${exportQuery}`} />
