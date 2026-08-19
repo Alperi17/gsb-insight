@@ -33,15 +33,21 @@ const EVENT_STATUSES = [
 ] as const;
 
 export function buildYouthCenters() {
-  return DISTRICTS.map((district, index) => ({
-    code: `GM-${String(index + 1).padStart(2, "0")}`,
-    name: `${district} Gençlik Merkezi`,
-    district,
-    activeMemberCount: deterministicInteger(`youth:${district}:members`, 420, 2800),
-    activityRoomCount: deterministicInteger(`youth:${district}:rooms`, 4, 14),
-    isSynthetic: true,
-    source: "Deterministik sentetik MVP verisi",
-  }));
+  return DISTRICTS.map((district, index) => {
+    const activeMemberCount = deterministicInteger(`youth:${district}:members`, 420, 2800);
+    return {
+      code: `GM-${String(index + 1).padStart(2, "0")}`,
+      name: `${district} Gençlik Merkezi`,
+      district,
+      activeMemberCount,
+      activityRoomCount: deterministicInteger(`youth:${district}:rooms`, 4, 14),
+      capacity: activeMemberCount + deterministicInteger(`youth:${district}:capacity`, 180, 900),
+      activityCount: deterministicInteger(`youth:${district}:activities`, 28, 140),
+      participantCount: deterministicInteger(`youth:${district}:participants`, 900, 7200),
+      isSynthetic: true,
+      source: "Deterministik sentetik MVP verisi",
+    };
+  });
 }
 
 export function buildEvents() {
@@ -51,14 +57,19 @@ export function buildEvents() {
     const month = index % 12;
     const day = 5 + deterministicInteger(`event:${index}:day`, 0, 20);
 
+    const participantCount = deterministicInteger(`event:${index}:participants`, 35, 620);
+    const durationHours = deterministicInteger(`event:${index}:duration`, 2, 8);
+    const eventDate = new Date(Date.UTC(2026, month, day, 9));
     return {
       code: `ETK-${String(index + 1).padStart(3, "0")}`,
       title: `${district} ${category} Faaliyeti ${Math.floor(index / 12) + 1}`,
       district,
       category,
-      eventDate: new Date(Date.UTC(2026, month, day)),
+      eventDate,
+      endDate: new Date(eventDate.getTime() + durationHours * 3_600_000),
       status: EVENT_STATUSES[index % EVENT_STATUSES.length],
-      participantCount: deterministicInteger(`event:${index}:participants`, 35, 620),
+      capacity: participantCount + deterministicInteger(`event:${index}:spare`, 15, 180),
+      participantCount,
       isSynthetic: true,
       source: "Deterministik sentetik MVP verisi",
     };
@@ -76,8 +87,11 @@ export function buildPersonnelStats() {
     "Destek Hizmetleri",
   ];
 
-  return departments.map((department) => ({
+  const titles = ["Uzman", "Memur", "Şef", "Tekniker", "Antrenör"] as const;
+  return departments.map((department, index) => ({
     department,
+    district: DISTRICTS[index % DISTRICTS.length],
+    title: titles[index % titles.length],
     employeeCount: deterministicInteger(`personnel:${department}`, 12, 68),
     snapshotDate: SYNTHETIC_SNAPSHOT_DATE,
     generationSeed: SYNTHETIC_SEED,
@@ -101,6 +115,7 @@ export function buildSupportTickets() {
     TicketStatus.COZULDU,
     TicketStatus.KAPANDI,
   ] as const;
+  const units = ["Spor Hizmetleri", "Gençlik Hizmetleri", "Yurt Hizmetleri", "İdari İşler"] as const;
 
   return Array.from({ length: 32 }, (_, index) => {
     const openedAt = new Date(Date.UTC(2026, index % 8, 2 + (index % 24)));
@@ -110,6 +125,7 @@ export function buildSupportTickets() {
     return {
       code: `BT-${String(index + 1).padStart(4, "0")}`,
       category: categories[index % categories.length],
+      unit: units[index % units.length],
       priority: priorities[index % priorities.length],
       status,
       openedAt,

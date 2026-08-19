@@ -47,17 +47,25 @@ async function seedDormitories() {
 }
 
 async function seedSportBranches() {
-  for (const branch of sportBranches) {
+  const facilities = await prisma.facility.findMany({ orderBy: { sequenceNumber: "asc" }, select: { id: true } });
+  for (const [index, branch] of sportBranches.entries()) {
     const created = await prisma.sportBranch.create({ data: branch });
+    const athleteCount = deterministicInteger(
+      `branch:${branch.name}:athletes`,
+      Math.max(45, branch.coachCount * 35),
+      branch.coachCount * 180 + 120,
+    );
+    const ageUnder18Count = Math.floor(athleteCount * deterministicInteger(`branch:${branch.name}:u18`, 35, 55) / 100);
+    const age18To25Count = Math.floor((athleteCount - ageUnder18Count) * deterministicInteger(`branch:${branch.name}:18-25`, 45, 70) / 100);
 
     await prisma.sportBranchMetric.create({
       data: {
         sportBranchId: created.id,
-        athleteCount: deterministicInteger(
-          `branch:${branch.name}:athletes`,
-          Math.max(45, branch.coachCount * 35),
-          branch.coachCount * 180 + 120,
-        ),
+        athleteCount,
+        ageUnder18Count,
+        age18To25Count,
+        ageOver25Count: athleteCount - ageUnder18Count - age18To25Count,
+        facilityId: facilities[index % facilities.length]?.id,
         snapshotDate: SYNTHETIC_SNAPSHOT_DATE,
         generationSeed: SYNTHETIC_SEED,
         isSynthetic: true,

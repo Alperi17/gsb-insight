@@ -56,6 +56,7 @@ model Facility {
   source                 String
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
+  sportBranchMetrics     SportBranchMetric[]
 
   @@index([district])
   @@index([facilityType])
@@ -98,6 +99,9 @@ model YouthCenter {
   district          String
   activeMemberCount Int
   activityRoomCount Int
+  capacity          Int      @default(0)
+  activityCount     Int      @default(0)
+  participantCount  Int      @default(0)
   isSynthetic       Boolean  @default(true)
   source             String
   createdAt         DateTime @default(now())
@@ -113,7 +117,9 @@ model Event {
   district         String
   category         String
   eventDate        DateTime
+  endDate          DateTime?
   status           EventStatus
+  capacity         Int         @default(0)
   participantCount Int
   isSynthetic      Boolean     @default(true)
   source           String
@@ -141,18 +147,26 @@ model SportBranchMetric {
   id             Int         @id @default(autoincrement())
   sportBranchId  Int
   athleteCount   Int
+  ageUnder18Count Int        @default(0)
+  age18To25Count  Int        @default(0)
+  ageOver25Count  Int        @default(0)
+  facilityId      Int?
   snapshotDate   DateTime
   generationSeed String
   isSynthetic    Boolean     @default(true)
   sportBranch    SportBranch @relation(fields: [sportBranchId], references: [id], onDelete: Cascade)
+  facility       Facility?   @relation(fields: [facilityId], references: [id], onDelete: SetNull)
   createdAt      DateTime    @default(now())
 
   @@unique([sportBranchId, snapshotDate])
+  @@index([facilityId])
 }
 
 model PersonnelStat {
   id             Int      @id @default(autoincrement())
   department     String
+  district       String   @default("Merkez")
+  title          String   @default("Memur")
   employeeCount  Int
   snapshotDate   DateTime
   generationSeed String
@@ -162,12 +176,15 @@ model PersonnelStat {
 
   @@unique([department, snapshotDate])
   @@index([snapshotDate])
+  @@index([district])
+  @@index([title])
 }
 
 model SupportTicket {
   id             Int            @id @default(autoincrement())
   code           String         @unique
   category       String
+  unit           String         @default("Genel")
   priority       TicketPriority
   status         TicketStatus
   openedAt       DateTime
@@ -179,6 +196,7 @@ model SupportTicket {
   updatedAt      DateTime       @updatedAt
 
   @@index([category])
+  @@index([unit])
   @@index([priority])
   @@index([status])
   @@index([openedAt])
