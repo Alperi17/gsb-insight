@@ -7,7 +7,9 @@ import {
   Users,
   UserRoundCheck,
   UsersRound,
+  ArrowUpRight,
 } from "lucide-react";
+import Link from "next/link";
 
 import type { DashboardKpi, DashboardKpiId } from "@/lib/dashboard/types";
 
@@ -40,6 +42,17 @@ const provenanceStyles = {
   mixed: "bg-amber-50 text-amber-700",
 } as const;
 
+const kpiLinks: Record<DashboardKpiId, string> = {
+  facilities: "/tesisler",
+  youthCenters: "/genclik-merkezleri",
+  dormitories: "/yurtlar",
+  events: "/etkinlikler",
+  personnel: "/personel",
+  occupancyRate: "/yurtlar?sort=occupancyRate&order=desc",
+  openTickets: "/bilgi-islem?status=ACIK",
+  participants: "/etkinlikler?sort=participantCount&order=desc",
+};
+
 function formatValue(kpi: DashboardKpi) {
   return kpi.format === "percent"
     ? `%${percentFormatter.format(kpi.value)}`
@@ -54,19 +67,29 @@ export function KpiGrid({ kpis }: { kpis: DashboardKpi[] }) {
         const accent = index === 6 ? "bg-red-600" : "bg-blue-700";
 
         return (
-          <article key={kpi.id} className="relative min-h-36 overflow-hidden rounded-lg border border-slate-200 bg-white p-5">
-            <span className={`absolute inset-y-0 left-0 w-1 ${accent}`} aria-hidden="true" />
-            <div className="flex items-start justify-between gap-3">
-              <span className="grid size-10 place-items-center rounded-lg bg-slate-100 text-slate-700">
-                <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span className={`rounded px-2 py-1 text-[11px] font-medium ${provenanceStyles[kpi.provenance]}`}>
-                {provenanceLabels[kpi.provenance]}
-              </span>
-            </div>
-            <p className="mt-4 text-2xl font-semibold tabular-nums text-slate-950">{formatValue(kpi)}</p>
-            <p className="mt-1 text-sm text-slate-500">{kpi.label}</p>
-          </article>
+          <Link
+            key={kpi.id}
+            href={kpiLinks[kpi.id]}
+            className="group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            aria-label={`${kpi.label}: ${formatValue(kpi)}. Detayları görüntüle.`}
+          >
+            <article className="relative min-h-36 overflow-hidden rounded-lg border border-slate-200 bg-white p-5 transition-colors group-hover:border-blue-300">
+              <span className={`absolute inset-y-0 left-0 w-1 ${accent}`} aria-hidden="true" />
+              <div className="flex items-start justify-between gap-3">
+                <span className="grid size-10 place-items-center rounded-lg bg-slate-100 text-slate-700 group-hover:bg-blue-50 group-hover:text-blue-700">
+                  <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <span className={`rounded px-2 py-1 text-[11px] font-medium ${provenanceStyles[kpi.provenance]}`}>
+                  {provenanceLabels[kpi.provenance]}
+                </span>
+              </div>
+              <p className="mt-4 text-2xl font-semibold tabular-nums text-slate-950">{formatValue(kpi)}</p>
+              <p className="mt-1 flex items-center justify-between gap-2 text-sm text-slate-500">
+                {kpi.label}
+                <ArrowUpRight className="size-4 text-slate-400 group-hover:text-blue-700" aria-hidden="true" />
+              </p>
+            </article>
+          </Link>
         );
       })}
     </section>

@@ -1,5 +1,9 @@
+"use client";
+
 import { Filter, Search } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
 
 import type { SelectOption } from "@/lib/modules/types";
 
@@ -17,13 +21,32 @@ export function FilterBar({
   action,
   search,
   fields,
+  preservedParams = {},
 }: {
   action: string;
   search: string;
   fields: FilterField[];
+  preservedParams?: Record<string, string>;
 }) {
+  const router = useRouter();
+
+  function submitFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const params = new URLSearchParams();
+
+    for (const [key, rawValue] of formData.entries()) {
+      const value = String(rawValue).trim();
+      if (value) params.set(key, value);
+    }
+
+    const query = params.toString();
+    router.push(query ? `${action}?${query}` : action);
+  }
+
   return (
-    <form action={action} className="grid gap-3 rounded-lg border border-slate-200 bg-white p-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_repeat(5,minmax(120px,1fr))_auto]">
+    <form action={action} onSubmit={submitFilters} className="grid gap-3 rounded-lg border border-slate-200 bg-white p-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_repeat(5,minmax(120px,1fr))_auto]">
+      {Object.entries(preservedParams).map(([name, value]) => value ? <input key={name} type="hidden" name={name} value={value} /> : null)}
       <label className="relative min-w-0">
         <span className="sr-only">Ara</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />

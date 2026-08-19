@@ -1,5 +1,6 @@
 import type { NamedValue } from "@/lib/dashboard/types";
 import type { ModuleResponse, SelectOption } from "@/lib/modules/types";
+import type { SortOrder } from "@/lib/modules/sorting";
 
 export type FacilityQuery = {
   search: string;
@@ -10,6 +11,8 @@ export type FacilityQuery = {
   yearTo?: number;
   page: number;
   pageSize: number;
+  sort: string;
+  order: SortOrder;
 };
 
 export type FacilityRow = {

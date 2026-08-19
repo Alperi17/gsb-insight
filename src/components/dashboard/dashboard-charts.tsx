@@ -37,7 +37,7 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
 
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-      <ChartPanel title="Tesis dağılımı" description="İlçelere göre kayıtlı spor tesisi sayısı">
+      <ChartPanel title="Tesis dağılımı" description="İlçelere göre kayıtlı spor tesisi sayısı" detailHref="/tesisler">
         {hasFacilityData ? (
           <div className="h-[360px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -69,7 +69,7 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
         ) : <EmptyState />}
       </ChartPanel>
 
-      <ChartPanel title="Yurt doluluk oranları" description="Gerçek kapasite ve sentetik güncel doluluk karşılaştırması" className="xl:col-span-2">
+      <ChartPanel title="Yurt doluluk oranları" description="Gerçek kapasite ve sentetik güncel doluluk karşılaştırması" className="xl:col-span-2" detailHref="/yurtlar?sort=occupancyRate&order=desc">
         {charts.dormitoryOccupancy.length ? (
           <div className="h-[430px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -91,7 +91,7 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
         ) : <EmptyState message="Yurt doluluk kaydı bulunamadı." />}
       </ChartPanel>
 
-      <ChartPanel title="BT talepleri durumu" description="Taleplerin işlem aşamalarına göre dağılımı">
+      <ChartPanel title="BT talepleri durumu" description="Taleplerin işlem aşamalarına göre dağılımı" detailHref="/bilgi-islem">
         {hasTicketData ? (
           <div className="h-[320px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">

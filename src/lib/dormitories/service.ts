@@ -8,6 +8,7 @@ import { calculateDormitoryOccupancyMetrics } from "@/lib/metrics/dormitory";
 import type { SearchParamRecord } from "@/lib/modules/query";
 import { boundedPage, firstParam, positiveInteger } from "@/lib/modules/query";
 import { deduplicateSelectOptions } from "@/lib/modules/options";
+import { parseSort, sortRows } from "@/lib/modules/sorting";
 
 const genderLabels: Record<DormitoryGender, string> = { KIZ: "Kız", ERKEK: "Erkek", KARMA: "Karma" };
 
@@ -18,6 +19,7 @@ export function parseDormitoryQuery(params: SearchParamRecord): DormitoryQuery {
     gender: firstParam(params.gender),
     page: boundedPage(firstParam(params.page)),
     pageSize: Math.min(50, positiveInteger(firstParam(params.pageSize), 10)),
+    ...parseSort(params, ["name", "district", "gender", "capacity", "currentOccupancy", "emptyCapacity", "occupancyRate"]),
   };
 }
 
@@ -67,7 +69,17 @@ export async function getDormitories(query: DormitoryQuery): Promise<DormitoryRe
     findDormitories(where),
     prisma.dormitory.findMany({ distinct: ["district"], select: { district: true }, orderBy: { district: "asc" } }),
   ]);
-  const rows = allRows.flatMap((row) => toDormitoryRow(row) ?? []);
+  const unsortedRows = allRows.flatMap((row) => toDormitoryRow(row) ?? []);
+  const selectors: Record<string, (row: DormitoryRow) => string | number> = {
+    name: (row) => row.name,
+    district: (row) => row.district,
+    gender: (row) => row.gender,
+    capacity: (row) => row.capacity,
+    currentOccupancy: (row) => row.currentOccupancy,
+    emptyCapacity: (row) => row.emptyCapacity,
+    occupancyRate: (row) => row.occupancyRate,
+  };
+  const rows = query.sort ? sortRows(unsortedRows, selectors[query.sort], query.order) : unsortedRows;
   const total = rows.length;
   const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
   const page = Math.min(query.page, totalPages);
@@ -85,5 +97,11 @@ export async function getDormitories(query: DormitoryQuery): Promise<DormitoryRe
 }
 
 export async function getAllDormitories(query: DormitoryQuery) {
-  return (await findDormitories(dormitoryWhere(query))).flatMap((row) => toDormitoryRow(row) ?? []);
+  const rows = (await findDormitories(dormitoryWhere(query))).flatMap((row) => toDormitoryRow(row) ?? []);
+  const selectors: Record<string, (row: DormitoryRow) => string | number> = {
+    name: (row) => row.name, district: (row) => row.district, gender: (row) => row.gender,
+    capacity: (row) => row.capacity, currentOccupancy: (row) => row.currentOccupancy,
+    emptyCapacity: (row) => row.emptyCapacity, occupancyRate: (row) => row.occupancyRate,
+  };
+  return query.sort ? sortRows(rows, selectors[query.sort], query.order) : rows;
 }

@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { SearchParamRecord } from "@/lib/modules/query";
 import { boundedPage, firstParam, positiveInteger } from "@/lib/modules/query";
 import { deduplicateSelectOptions } from "@/lib/modules/options";
+import { parseSort, sortRows } from "@/lib/modules/sorting";
 import { prisma } from "@/lib/db";
 import type { FacilityQuery, FacilityResponse, FacilityRow } from "@/lib/facilities/types";
 
@@ -21,7 +22,22 @@ export function parseFacilityQuery(params: SearchParamRecord): FacilityQuery {
     yearTo,
     page: boundedPage(firstParam(params.page)),
     pageSize: Math.min(50, positiveInteger(firstParam(params.pageSize), DEFAULT_PAGE_SIZE)),
+    ...parseSort(params, ["sequenceNumber", "name", "district", "facilityType", "constructionYear", "ownership"]),
   };
+}
+
+function sortFacilities(rows: FacilityRow[], query: FacilityQuery) {
+  const selectors: Record<string, (row: FacilityRow) => string | number | null> = {
+    sequenceNumber: (row) => row.sequenceNumber,
+    name: (row) => row.name,
+    district: (row) => row.district,
+    facilityType: (row) => row.facilityType,
+    constructionYear: (row) => row.constructionYear,
+    ownership: (row) => row.ownership,
+  };
+  return query.sort
+    ? sortRows(rows, selectors[query.sort]!, query.order)
+    : sortRows(rows, selectors.sequenceNumber!, "asc");
 }
 
 function facilityWhere(query: FacilityQuery): Prisma.FacilityWhereInput {
@@ -58,14 +74,11 @@ const facilitySelect = {
 
 export async function getFacilities(query: FacilityQuery): Promise<FacilityResponse> {
   const where = facilityWhere(query);
-  const [total, items, districts, types, ownerships, yearRange, chartGroups] = await Promise.all([
-    prisma.facility.count({ where }),
+  const [records, districts, types, ownerships, yearRange, chartGroups] = await Promise.all([
     prisma.facility.findMany({
       where,
       select: facilitySelect,
-      orderBy: [{ sequenceNumber: "asc" }],
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize,
+      orderBy: { sequenceNumber: "asc" },
     }),
     prisma.facility.findMany({ distinct: ["district"], select: { district: true }, orderBy: { district: "asc" } }),
     prisma.facility.findMany({ distinct: ["facilityType"], select: { facilityType: true }, orderBy: { facilityType: "asc" } }),
@@ -73,10 +86,13 @@ export async function getFacilities(query: FacilityQuery): Promise<FacilityRespo
     prisma.facility.aggregate({ _min: { constructionYear: true }, _max: { constructionYear: true } }),
     prisma.facility.groupBy({ by: ["district"], where, _count: { _all: true } }),
   ]);
+  const sorted = sortFacilities(records, query);
+  const total = sorted.length;
   const totalPages = Math.max(1, Math.ceil(total / query.pageSize));
+  const page = Math.min(query.page, totalPages);
 
   return {
-    items,
+    items: sorted.slice((page - 1) * query.pageSize, page * query.pageSize),
     filters: {
       districts: deduplicateSelectOptions(districts.map((item) => ({ label: item.district, value: item.district }))),
       types: deduplicateSelectOptions(types.map((item) => ({ label: item.facilityType, value: item.facilityType }))),
@@ -85,10 +101,11 @@ export async function getFacilities(query: FacilityQuery): Promise<FacilityRespo
       maximumYear: yearRange._max.constructionYear,
     },
     chart: chartGroups.map((item) => ({ name: item.district, value: item._count._all })).sort((a, b) => b.value - a.value),
-    pagination: { page: Math.min(query.page, totalPages), pageSize: query.pageSize, total, totalPages },
+    pagination: { page, pageSize: query.pageSize, total, totalPages },
   };
 }
 
 export async function getAllFacilities(query: FacilityQuery): Promise<FacilityRow[]> {
-  return prisma.facility.findMany({ where: facilityWhere(query), select: facilitySelect, orderBy: { sequenceNumber: "asc" } });
+  const rows = await prisma.facility.findMany({ where: facilityWhere(query), select: facilitySelect, orderBy: { sequenceNumber: "asc" } });
+  return sortFacilities(rows, query);
 }

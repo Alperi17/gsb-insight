@@ -12,12 +12,12 @@ import { queryString } from "@/lib/modules/query";
 export const dynamic = "force-dynamic";
 
 const columns: DataTableColumn<FacilityRow>[] = [
-  { key: "sequence", header: "No", className: "w-16 tabular-nums", render: (row) => row.sequenceNumber },
-  { key: "name", header: "Tesis", render: (row) => <div><p className="font-medium text-slate-900">{row.name}</p><p className="mt-0.5 text-xs text-slate-400">{row.operatingInstitution ?? "İşleten kurum belirtilmemiş"}</p></div> },
-  { key: "district", header: "İlçe", render: (row) => row.district },
-  { key: "type", header: "Tesis türü", render: (row) => row.facilityType },
-  { key: "year", header: "Yapım yılı", className: "tabular-nums", render: (row) => row.constructionYear ?? "—" },
-  { key: "ownership", header: "Mülkiyet", render: (row) => row.ownership ?? "—" },
+  { key: "sequence", header: "No", sortKey: "sequenceNumber", className: "w-16 tabular-nums", render: (row) => row.sequenceNumber },
+  { key: "name", header: "Tesis", sortKey: "name", render: (row) => <div><p className="font-medium text-slate-900">{row.name}</p><p className="mt-0.5 text-xs text-slate-400">{row.operatingInstitution ?? "İşleten kurum belirtilmemiş"}</p></div> },
+  { key: "district", header: "İlçe", sortKey: "district", render: (row) => row.district },
+  { key: "type", header: "Tesis türü", sortKey: "facilityType", render: (row) => row.facilityType },
+  { key: "year", header: "Yapım yılı", sortKey: "constructionYear", className: "tabular-nums", render: (row) => row.constructionYear ?? "—" },
+  { key: "ownership", header: "Mülkiyet", sortKey: "ownership", render: (row) => row.ownership ?? "—" },
   { key: "source", header: "Veri", render: (row) => <span className="rounded bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">{row.isSynthetic ? "Sentetik" : "Gerçek"}</span> },
 ];
 
@@ -29,7 +29,7 @@ export default async function FacilitiesPage({ searchParams }: { searchParams: P
 
   return <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
     <ModuleHeader title="Spor Tesisleri" description="Çanakkale genelindeki spor tesislerinin gerçek Excel kayıtları." count={data.pagination.total} provenance="real" exportHref={`/api/facilities/export?${exportQuery}`} />
-    <FilterBar action="/tesisler" search={query.search} fields={[
+    <FilterBar action="/tesisler" search={query.search} preservedParams={{ sort: query.sort, order: query.sort ? query.order : "" }} fields={[
       { name: "district", label: "Tüm ilçeler", value: query.district, options: data.filters.districts },
       { name: "type", label: "Tüm tesis türleri", value: query.type, options: data.filters.types },
       { name: "ownership", label: "Tüm mülkiyetler", value: query.ownership, options: data.filters.ownerships },
@@ -38,7 +38,7 @@ export default async function FacilitiesPage({ searchParams }: { searchParams: P
     ]} />
     <ChartPanel title="İlçelere göre tesis dağılımı" description="Seçili filtrelerle eşleşen gerçek tesis kayıtları"><SimpleBarChart data={data.chart} /></ChartPanel>
     <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <DataTable rows={data.items} columns={columns} rowKey={(row) => row.id} minWidth={1050} />
+      <DataTable rows={data.items} columns={columns} rowKey={(row) => row.id} minWidth={1050} sorting={{ basePath: "/tesisler", params, sort: query.sort, order: query.order }} />
       <Pagination basePath="/tesisler" params={params} pagination={data.pagination} />
     </section>
   </div>;
