@@ -50,6 +50,23 @@ export type SupportTicketCoverage = {
   };
 };
 
+export type AnalyticsSummaryItem = {
+  key: string;
+  label: string;
+  value: number | null;
+  format: AnalyticsFormat;
+  provenance: AnalyticsProvenance;
+  scope?: "province";
+};
+
+export type AnalyticsDataSource = {
+  key: string;
+  label: string;
+  sources: string[];
+  provenance: AnalyticsProvenance;
+  note: string;
+};
+
 export type DistrictAnalyticsResponse = {
   availableDistricts: string[];
   selectedDistricts: string[];
@@ -58,5 +75,7 @@ export type DistrictAnalyticsResponse = {
   charts: AnalyticsCharts;
   insights: AnalyticsInsight[];
   supportTickets: SupportTicketCoverage;
+  summary: AnalyticsSummaryItem[];
+  dataSources: AnalyticsDataSource[];
   generatedAt: string;
 };

@@ -4,6 +4,7 @@ import { TicketStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
 import type {
   AnalyticsFormat,
+  AnalyticsDataSource,
   AnalyticsInsight,
   AnalyticsProvenance,
   ComparisonMetric,
@@ -67,19 +68,23 @@ function buildInsights(districts: DistrictMetrics[]): AnalyticsInsight[] {
   return candidates.flatMap((candidate) => candidate.leader ? [{ key: candidate.key, text: candidate.text(candidate.leader.district), provenance: candidate.provenance }] : []);
 }
 
+function uniqueSources(items: Array<{ source: string }>) {
+  return [...new Set(items.map((item) => item.source))].sort(collator.compare);
+}
+
 export async function getDistrictAnalytics(rawDistricts?: string): Promise<DistrictAnalyticsResponse> {
   const availableDistricts = await getAvailableDistricts();
   const selectedDistricts = parseDistrictSelection(rawDistricts, availableDistricts);
   const districtFilter = { in: selectedDistricts };
 
   const [facilities, dormitories, events, youthCenters, branchMetrics, personnel, supportTickets] = await Promise.all([
-    prisma.facility.findMany({ where: { district: districtFilter }, select: { district: true, facilityType: true } }),
-    prisma.dormitory.findMany({ where: { district: districtFilter }, select: { district: true, capacity: true, snapshots: { orderBy: { snapshotDate: "desc" }, take: 1, select: { currentOccupancy: true } } } }),
-    prisma.event.findMany({ where: { district: districtFilter }, select: { district: true, capacity: true, participantCount: true } }),
-    prisma.youthCenter.findMany({ where: { district: districtFilter }, select: { district: true, capacity: true, activityCount: true, participantCount: true } }),
-    prisma.sportBranchMetric.findMany({ where: { facility: { district: districtFilter } }, select: { athleteCount: true, sportBranch: { select: { id: true, coachCount: true } }, facility: { select: { district: true } } } }),
-    prisma.personnelStat.findMany({ where: { district: districtFilter }, select: { district: true, employeeCount: true } }),
-    prisma.supportTicket.findMany({ select: { status: true, openedAt: true, resolvedAt: true } }),
+    prisma.facility.findMany({ where: { district: districtFilter }, select: { district: true, facilityType: true, source: true } }),
+    prisma.dormitory.findMany({ where: { district: districtFilter }, select: { district: true, capacity: true, source: true, snapshots: { orderBy: { snapshotDate: "desc" }, take: 1, select: { currentOccupancy: true } } } }),
+    prisma.event.findMany({ where: { district: districtFilter }, select: { district: true, capacity: true, participantCount: true, source: true } }),
+    prisma.youthCenter.findMany({ where: { district: districtFilter }, select: { district: true, capacity: true, activityCount: true, participantCount: true, source: true } }),
+    prisma.sportBranchMetric.findMany({ where: { facility: { district: districtFilter } }, select: { athleteCount: true, sportBranch: { select: { id: true, coachCount: true, source: true } }, facility: { select: { district: true } } } }),
+    prisma.personnelStat.findMany({ where: { district: districtFilter }, select: { district: true, employeeCount: true, source: true } }),
+    prisma.supportTicket.findMany({ select: { status: true, openedAt: true, resolvedAt: true, source: true } }),
   ]);
 
   const districts = selectedDistricts.map<DistrictMetrics>((district) => {
@@ -116,6 +121,30 @@ export async function getDistrictAnalytics(rawDistricts?: string): Promise<Distr
 
   const resolvedTickets = supportTickets.filter((item) => item.resolvedAt);
   const resolutionHours = resolvedTickets.map((item) => (item.resolvedAt!.getTime() - item.openedAt.getTime()) / 3_600_000);
+  const totals = districts.reduce(
+    (result, item) => ({
+      facilities: result.facilities + item.facilities.total,
+      dormitories: result.dormitories + item.dormitories.total,
+      dormCapacity: result.dormCapacity + item.dormitories.capacity,
+      dormOccupancy: result.dormOccupancy + item.dormitories.currentOccupancy,
+      events: result.events + item.events.total,
+      eventParticipants: result.eventParticipants + item.events.participants,
+      youthCenters: result.youthCenters + item.youthCenters.total,
+      sportBranches: result.sportBranches + item.sportBranches.diversity,
+      coaches: result.coaches + item.sportBranches.coaches,
+      personnel: result.personnel + item.personnel.total,
+    }),
+    { facilities: 0, dormitories: 0, dormCapacity: 0, dormOccupancy: 0, events: 0, eventParticipants: 0, youthCenters: 0, sportBranches: 0, coaches: 0, personnel: 0 },
+  );
+  const dataSources: AnalyticsDataSource[] = [
+    { key: "facilities", label: "Spor tesisleri", sources: uniqueSources(facilities), provenance: "real", note: "Tesis ve tesis türü kayıtları gerçek veridir." },
+    { key: "dormitories", label: "Yurtlar", sources: uniqueSources(dormitories), provenance: "mixed", note: "Yurt adı, ilçe, cinsiyet ve kapasite gerçek; güncel doluluk deterministik sentetiktir." },
+    { key: "events", label: "Etkinlikler", sources: uniqueSources(events), provenance: "synthetic", note: "Etkinlik kayıtları geliştirme ve demo amacıyla deterministik üretilmiştir." },
+    { key: "youth", label: "Gençlik merkezleri", sources: uniqueSources(youthCenters), provenance: "synthetic", note: "Merkez metrikleri geliştirme ve demo amacıyla deterministik üretilmiştir." },
+    { key: "sports", label: "Spor branşları", sources: uniqueSources(branchMetrics.map((item) => item.sportBranch)), provenance: "mixed", note: "Branşlar ve anonim antrenör toplamları gerçek; sporcu kırılımları sentetiktir." },
+    { key: "personnel", label: "Personel", sources: uniqueSources(personnel), provenance: "synthetic", note: "Yalnızca toplulaştırılmış deterministik sentetik personel istatistikleri kullanılır." },
+    { key: "support", label: "Bilgi işlem talepleri", sources: uniqueSources(supportTickets), provenance: "synthetic", note: "Talepler ilçe alanı içermediğinden yalnızca il geneli toplam olarak sunulur." },
+  ];
 
   return {
     availableDistricts,
@@ -140,6 +169,21 @@ export async function getDistrictAnalytics(rawDistricts?: string): Promise<Distr
         averageResolutionHours: resolutionHours.length ? round(resolutionHours.reduce((sum, value) => sum + value, 0) / resolutionHours.length) : null,
       },
     },
+    summary: [
+      { key: "facilities", label: "Toplam tesis", value: totals.facilities, format: "number", provenance: "real" },
+      { key: "dormitories", label: "Toplam yurt", value: totals.dormitories, format: "number", provenance: "real" },
+      { key: "dormCapacity", label: "Toplam yurt kapasitesi", value: totals.dormCapacity, format: "number", provenance: "real" },
+      { key: "dormOccupancy", label: "Güncel yurt doluluğu", value: totals.dormOccupancy, format: "number", provenance: "mixed" },
+      { key: "dormRate", label: "Kapasite ağırlıklı doluluk", value: totals.dormCapacity ? round(totals.dormOccupancy / totals.dormCapacity * 100) : 0, format: "percent", provenance: "mixed" },
+      { key: "events", label: "Toplam etkinlik", value: totals.events, format: "number", provenance: "synthetic" },
+      { key: "participants", label: "Etkinlik katılımcısı", value: totals.eventParticipants, format: "number", provenance: "synthetic" },
+      { key: "youth", label: "Gençlik merkezi", value: totals.youthCenters, format: "number", provenance: "synthetic" },
+      { key: "branches", label: "Spor branşı", value: totals.sportBranches, format: "number", provenance: "mixed" },
+      { key: "coaches", label: "Antrenör", value: totals.coaches, format: "number", provenance: "mixed" },
+      { key: "personnel", label: "Personel", value: totals.personnel, format: "number", provenance: "synthetic" },
+      { key: "support", label: "Bilgi işlem talebi (il geneli)", value: supportTickets.length, format: "number", provenance: "synthetic", scope: "province" },
+    ],
+    dataSources,
     generatedAt: new Date().toISOString(),
   };
 }

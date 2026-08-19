@@ -5,6 +5,7 @@ import { AnalyticsCharts } from "@/components/analytics/analytics-charts";
 import { ComparisonTable } from "@/components/analytics/comparison-table";
 import { DistrictSelector } from "@/components/analytics/district-selector";
 import { DistrictSummaryCard } from "@/components/analytics/district-summary-card";
+import { PdfReportButton } from "@/components/analytics/pdf-report-button";
 import { ProvenanceBadge } from "@/components/analytics/provenance-badge";
 import { formatAnalyticsValue } from "@/lib/analytics/format";
 import { getDistrictAnalytics } from "@/lib/analytics/service";
@@ -22,7 +23,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     <div className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div><p className="text-sm font-medium text-blue-700">İlçe Karşılaştırması</p><h1 className="mt-1 text-2xl font-semibold text-slate-950 sm:text-3xl">GSB Insight Analitik Merkezi</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">Çanakkale genelindeki tesis, yurt, etkinlik, spor ve destek verilerini karşılaştırmalı olarak inceleyin.</p></div>
-        <div className="flex items-center gap-2 text-xs text-slate-500"><CircleCheck className="size-4 text-emerald-600" aria-hidden="true" /><span>Son hesaplama: {dateFormatter.format(new Date(analytics.generatedAt))}</span></div>
+        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-end"><PdfReportButton districts={analytics.selectedDistricts} /><div className="flex items-center justify-center gap-2 text-xs text-slate-500 sm:justify-end"><CircleCheck className="size-4 text-emerald-600" aria-hidden="true" /><span>Son hesaplama: {dateFormatter.format(new Date(analytics.generatedAt))}</span></div></div>
       </header>
 
       <DistrictSelector key={analytics.selectedDistricts.join("|")} availableDistricts={analytics.availableDistricts} selectedDistricts={analytics.selectedDistricts} />
