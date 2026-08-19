@@ -11,11 +11,11 @@ import {
 
 export const navigationItems = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard, enabled: true },
-  { label: "Spor Tesisleri", href: "/tesisler", icon: Building2, enabled: false },
+  { label: "Spor Tesisleri", href: "/tesisler", icon: Building2, enabled: true },
   { label: "Gençlik Merkezleri", href: "/genclik-merkezleri", icon: Activity, enabled: false },
   { label: "Etkinlikler", href: "/etkinlikler", icon: CalendarDays, enabled: false },
   { label: "Spor Branşları", href: "/spor-branslari", icon: Dumbbell, enabled: false },
-  { label: "Yurtlar", href: "/yurtlar", icon: BedDouble, enabled: false },
+  { label: "Yurtlar", href: "/yurtlar", icon: BedDouble, enabled: true },
   { label: "Personel", href: "/personel", icon: Users, enabled: false },
   { label: "Bilgi İşlem Talepleri", href: "/bilgi-islem", icon: MonitorCog, enabled: false },
 ] as const;

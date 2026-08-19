@@ -1,0 +1,35 @@
+import type { NamedValue } from "@/lib/dashboard/types";
+import type { ModuleResponse, SelectOption } from "@/lib/modules/types";
+
+export type FacilityQuery = {
+  search: string;
+  district: string;
+  type: string;
+  ownership: string;
+  yearFrom?: number;
+  yearTo?: number;
+  page: number;
+  pageSize: number;
+};
+
+export type FacilityRow = {
+  id: number;
+  sequenceNumber: number;
+  name: string;
+  district: string;
+  facilityType: string;
+  constructionYear: number | null;
+  ownership: string | null;
+  operatingInstitution: string | null;
+  isSynthetic: boolean;
+};
+
+export type FacilityFilterOptions = {
+  districts: SelectOption[];
+  types: SelectOption[];
+  ownerships: SelectOption[];
+  minimumYear: number | null;
+  maximumYear: number | null;
+};
+
+export type FacilityResponse = ModuleResponse<FacilityRow, FacilityFilterOptions, NamedValue[]>;
