@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum DormitoryGender {
+  KIZ
+  ERKEK
+  KARMA
+}
+
+enum EventStatus {
+  PLANLANDI
+  DEVAM_EDIYOR
+  TAMAMLANDI
+  IPTAL
+}
+
+enum TicketStatus {
+  ACIK
+  ISLEMDE
+  COZULDU
+  KAPANDI
+}
+
+enum TicketPriority {
+  DUSUK
+  NORMAL
+  YUKSEK
+  KRITIK
+}
+
+model Facility {
+  id                     Int      @id @default(autoincrement())
+  sourceRow              Int      @unique
+  sequenceNumber         Int      @unique
+  district               String
+  name                   String
+  address                String?
+  blockNumber            String?
+  parcelNumber           String?
+  facilityType           String
+  constructionYear       Int?
+  appraisedValue         String?
+  ownership              String?
+  owner                  String?
+  allocationStartDate    DateTime?
+  allocationDuration     String?
+  allocationEndDate      DateTime?
+  operatingInstitution   String?
+  isSynthetic            Boolean  @default(false)
+  source                 String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([district])
+  @@index([facilityType])
+}
+
+model Dormitory {
+  id          Int                            @id @default(autoincrement())
+  name        String                         @unique
+  district    String
+  gender      DormitoryGender
+  capacity    Int
+  isSynthetic Boolean                        @default(false)
+  source      String
+  snapshots   DormitoryOccupancySnapshot[]
+  createdAt   DateTime                       @default(now())
+  updatedAt   DateTime                       @updatedAt
+
+  @@index([district])
+  @@index([gender])
+}
+
+model DormitoryOccupancySnapshot {
+  id               Int        @id @default(autoincrement())
+  dormitoryId      Int
+  currentOccupancy Int
+  snapshotDate     DateTime
+  generationSeed   String
+  isSynthetic      Boolean    @default(true)
+  dormitory        Dormitory  @relation(fields: [dormitoryId], references: [id], onDelete: Cascade)
+  createdAt        DateTime   @default(now())
+
+  @@unique([dormitoryId, snapshotDate])
+  @@index([snapshotDate])
+}
+
+model YouthCenter {
+  id                Int      @id @default(autoincrement())
+  code              String   @unique
+  name              String
+  district          String
+  activeMemberCount Int
+  activityRoomCount Int
+  isSynthetic       Boolean  @default(true)
+  source             String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([district])
+}
+
+model Event {
+  id               Int         @id @default(autoincrement())
+  code             String      @unique
+  title            String
+  district         String
+  category         String
+  eventDate        DateTime
+  status           EventStatus
+  participantCount Int
+  isSynthetic      Boolean     @default(true)
+  source           String
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([district])
+  @@index([category])
+  @@index([eventDate])
+  @@index([status])
+}
+
+model SportBranch {
+  id          Int                 @id @default(autoincrement())
+  name        String              @unique
+  coachCount  Int
+  isSynthetic Boolean             @default(false)
+  source      String
+  metrics     SportBranchMetric[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model SportBranchMetric {
+  id             Int         @id @default(autoincrement())
+  sportBranchId  Int
+  athleteCount   Int
+  snapshotDate   DateTime
+  generationSeed String
+  isSynthetic    Boolean     @default(true)
+  sportBranch    SportBranch @relation(fields: [sportBranchId], references: [id], onDelete: Cascade)
+  createdAt      DateTime    @default(now())
+
+  @@unique([sportBranchId, snapshotDate])
+}
+
+model PersonnelStat {
+  id             Int      @id @default(autoincrement())
+  department     String
+  employeeCount  Int
+  snapshotDate   DateTime
+  generationSeed String
+  isSynthetic    Boolean  @default(true)
+  source         String
+  createdAt      DateTime @default(now())
+
+  @@unique([department, snapshotDate])
+  @@index([snapshotDate])
+}
+
+model SupportTicket {
+  id             Int            @id @default(autoincrement())
+  code           String         @unique
+  category       String
+  priority       TicketPriority
+  status         TicketStatus
+  openedAt       DateTime
+  resolvedAt     DateTime?
+  generationSeed String
+  isSynthetic    Boolean        @default(true)
+  source         String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([category])
+  @@index([priority])
+  @@index([status])
+  @@index([openedAt])
+}
