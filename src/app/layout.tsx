@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Çanakkale Gençlik ve Spor veri analiz paneli",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" className="h-full antialiased">
       <body className="min-h-full">{children}</body>
