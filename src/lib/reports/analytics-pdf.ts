@@ -22,6 +22,7 @@ const COLORS = {
 };
 const FONT_REGULAR = path.join(process.cwd(), "src", "assets", "fonts", "NotoSans-Regular.ttf");
 const FONT_SEMIBOLD = path.join(process.cwd(), "src", "assets", "fonts", "NotoSans-SemiBold.ttf");
+const GSB_LOGO = path.join(process.cwd(), "public", "gsb-logo.png");
 const dateFormatter = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" });
 
 type PdfDoc = InstanceType<typeof PDFDocument>;
@@ -211,13 +212,16 @@ export async function createAnalyticsPdf(analytics: DistrictAnalyticsResponse) {
     doc.registerFont("Noto-Semibold", FONT_SEMIBOLD);
 
     doc.rect(0, 0, PAGE.width, 18).fill(COLORS.blue);
-    doc.font("Noto-Semibold").fontSize(11).fillColor(COLORS.blue).text("GSB INSIGHT", PAGE.margin, 70);
-    doc.font("Noto-Semibold").fontSize(27).fillColor(COLORS.ink).text("İlçe Karşılaştırma ve\nVeri Analiz Raporu", PAGE.margin, 105, { width: 440, lineGap: 7 });
-    doc.moveTo(PAGE.margin, 205).lineTo(PAGE.width - PAGE.margin, 205).lineWidth(2).stroke(COLORS.red);
-    doc.font("Noto-Regular").fontSize(9).fillColor(COLORS.muted).text("RAPOR TARİHİ", PAGE.margin, 238);
-    doc.font("Noto-Semibold").fontSize(12).fillColor(COLORS.ink).text(dateFormatter.format(new Date(analytics.generatedAt)), PAGE.margin, 255);
-    doc.font("Noto-Regular").fontSize(9).fillColor(COLORS.muted).text("SEÇİLEN İLÇELER", PAGE.margin, 300);
-    doc.font("Noto-Semibold").fontSize(18).fillColor(COLORS.ink).text(analytics.selectedDistricts.join("  •  "), PAGE.margin, 319, { width: PAGE.width - PAGE.margin * 2, lineGap: 6 });
+    doc.roundedRect(PAGE.margin, 42, 78, 58, 4).fillAndStroke(COLORS.white, COLORS.line);
+    doc.image(GSB_LOGO, PAGE.margin + 5, 47, { fit: [68, 48], align: "center", valign: "center" });
+    doc.font("Noto-Semibold").fontSize(11).fillColor(COLORS.blue).text("GSB INSIGHT", PAGE.margin + 94, 55);
+    doc.font("Noto-Regular").fontSize(8).fillColor(COLORS.muted).text("Kurumsal Veri Analiz ve Raporlama Platformu", PAGE.margin + 94, 73, { width: 300 });
+    doc.font("Noto-Semibold").fontSize(27).fillColor(COLORS.ink).text("İlçe Karşılaştırma ve\nVeri Analiz Raporu", PAGE.margin, 125, { width: 440, lineGap: 7 });
+    doc.moveTo(PAGE.margin, 225).lineTo(PAGE.width - PAGE.margin, 225).lineWidth(2).stroke(COLORS.red);
+    doc.font("Noto-Regular").fontSize(9).fillColor(COLORS.muted).text("RAPOR TARİHİ", PAGE.margin, 258);
+    doc.font("Noto-Semibold").fontSize(12).fillColor(COLORS.ink).text(dateFormatter.format(new Date(analytics.generatedAt)), PAGE.margin, 275);
+    doc.font("Noto-Regular").fontSize(9).fillColor(COLORS.muted).text("SEÇİLEN İLÇELER", PAGE.margin, 320);
+    doc.font("Noto-Semibold").fontSize(18).fillColor(COLORS.ink).text(analytics.selectedDistricts.join("  •  "), PAGE.margin, 339, { width: PAGE.width - PAGE.margin * 2, lineGap: 6 });
     doc.roundedRect(PAGE.margin, 430, PAGE.width - PAGE.margin * 2, 105, 5).fill(COLORS.pale);
     doc.font("Noto-Semibold").fontSize(10).fillColor(COLORS.ink).text("Rapor kapsamı", PAGE.margin + 18, 450);
     doc.font("Noto-Regular").fontSize(9).fillColor(COLORS.muted).text("Bu rapor, seçilen ilçelerin mevcut GSB Insight analiz servisi tarafından üretilen KPI, karşılaştırma, grafik ve deterministik bulgularını içerir. Bilgi işlem ilçe kırılımı sentetik analiz verisi olarak açıkça etiketlenir.", PAGE.margin + 18, 472, { width: PAGE.width - PAGE.margin * 2 - 36, lineGap: 4 });

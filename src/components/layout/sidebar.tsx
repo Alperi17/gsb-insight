@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -35,8 +36,15 @@ export function Sidebar({ open, onClose, role }: SidebarProps) {
       >
         <div className="flex h-18 items-center justify-between border-b border-slate-200 px-5">
           <Link href="/" className="flex min-w-0 items-center gap-3" onClick={onClose}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-700 text-sm font-bold text-white shadow-sm">
-              GSB
+            <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+              <Image
+                src="/gsb-logo.png"
+                alt="Gençlik ve Spor Bakanlığı logosu"
+                width={500}
+                height={354}
+                className="h-full w-full scale-[1.35] object-contain"
+                priority
+              />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-base font-semibold text-slate-950">GSB Insight</span>

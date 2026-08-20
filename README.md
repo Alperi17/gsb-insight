@@ -2,6 +2,8 @@
 
 Çanakkale Gençlik ve Spor İl Müdürlüğü verilerini görüntüleme, filtreleme ve analiz etme amaçlı Next.js MVP projesi.
 
+GSB Insight, Çanakkale GSB İl Müdürlüğü staj sürecinde geliştirilen bir kurumsal veri analiz ve raporlama prototipidir.
+
 ## Teknoloji
 
 - Next.js ve TypeScript
