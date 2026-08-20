@@ -9,6 +9,7 @@
 - Prisma ORM
 - SQLite
 - ExcelJS
+- Node.js `scrypt` tabanlı parola hashleme ve veritabanı oturumları
 
 ## Kurulum
 
@@ -17,10 +18,22 @@ pnpm install
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
+pnpm db:seed:auth
 pnpm dev
 ```
 
 Uygulama varsayılan olarak `http://localhost:3000` adresinde çalışır.
+
+## Kimlik Doğrulama
+
+Uygulama iki role sahiptir:
+
+- `VIEWER`: Dashboard, analiz, veri kalitesi ve veri modüllerini görüntüler.
+- `DATA_MANAGER`: Görüntüleme yetkilerine ek olarak Veri Import Merkezi'ni kullanır.
+
+Demo kullanıcılar kaynak kodda parola taşımaz. Yerel `.env` dosyasında `DEMO_VIEWER_PASSWORD` ve `DEMO_MANAGER_PASSWORD` değerlerini en az 12 karakter olacak şekilde tanımladıktan sonra `pnpm db:seed:auth` çalıştırılır. Bu seed üretim ortamında çalışmaz.
+
+Parolalar salt içeren `scrypt` hashleri olarak saklanır. Girişte üretilen rastgele oturum anahtarının yalnızca SHA-256 özeti veritabanına yazılır; ham anahtar `HttpOnly`, `SameSite=Lax` ve üretimde `Secure` çerezde tutulur. Yetkilendirme proxy, sayfa veri erişim katmanı ve API Route Handler katmanlarında doğrulanır.
 
 ## Veri Komutları
 
@@ -44,4 +57,8 @@ pnpm verify:day1
 pnpm lint
 pnpm build
 pnpm verify:day1
+pnpm verify:auth
+pnpm verify:import
 ```
+
+`verify:auth` için demo parola ortam değişkenlerinin ve çalışan yerel sunucunun hazır olması gerekir. `verify:import` veri yöneticisi hesabıyla import API'lerini doğrular.

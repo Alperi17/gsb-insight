@@ -11,6 +11,7 @@ type ImportResult = { insertedRows: number; updatedRows: number; skippedRows: nu
 const baseUrl = process.env.IMPORT_TEST_BASE_URL ?? "http://localhost:3000";
 const testFileName = "__faz6_import_test__.csv";
 const checks: Check[] = [];
+let authCookie = "";
 
 function check(name: string, condition: boolean, detail: string) {
   checks.push({ name, passed: condition, detail });
@@ -35,7 +36,7 @@ async function post<T>(path: string, file: File, group: string, execute = false)
     form.set("confirmed", "true");
     form.set("dataSource", "real");
   }
-  const response = await fetch(baseUrl + path, { method: "POST", body: form });
+  const response = await fetch(baseUrl + path, { method: "POST", body: form, headers: { Cookie: authCookie } });
   const body = await response.json();
   return { response, data: body.data as T | undefined, error: body.error?.message as string | undefined };
 }
@@ -51,6 +52,9 @@ const facilityHeader = "SIRA NO,İLÇE,TESİS ADI,TESİS TÜRÜ";
 const facilityRow = "999,Çan,Geçici Faz 6 Test Tesisi,Spor Salonu";
 
 try {
+  const loginResponse = await fetch(baseUrl + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "manager@gsbinsight.local", password: process.env.DEMO_MANAGER_PASSWORD }) });
+  authCookie = loginResponse.headers.get("set-cookie")?.split(";", 1)[0] ?? "";
+  if (!loginResponse.ok || !authCookie) throw new Error("Import testi için DATA_MANAGER oturumu açılamadı.");
   const before = await counts();
 
   const validCsv = await post<Preview>("/api/import/preview", csvFile(facilityHeader + "\n" + facilityRow), "facilities");
@@ -103,7 +107,7 @@ try {
   const repeatImport = await post<ImportResult>("/api/import/execute", csvFile(facilityHeader + "\n" + facilityRow), "facilities", true);
   check("Tekrar import ve upsert", repeatImport.response.ok && repeatImport.data?.updatedRows === 1 && await prisma.facility.count({ where: { sequenceNumber: 999 } }) === 1, "Duplicate oluşmadan güncellendi");
 
-  const historyResponse = await fetch(baseUrl + "/api/import/history", { cache: "no-store" });
+  const historyResponse = await fetch(baseUrl + "/api/import/history", { cache: "no-store", headers: { Cookie: authCookie } });
   const historyBody = await historyResponse.json();
   check("Import geçmişi", historyResponse.ok && historyBody.data.some((item: { fileName: string }) => item.fileName === testFileName), "Test importları geçmişte bulundu");
 
@@ -123,6 +127,7 @@ try {
 } finally {
   await prisma.facility.deleteMany({ where: { sequenceNumber: 999 } }).catch(() => undefined);
   await prisma.importHistory.deleteMany({ where: { fileName: { contains: "__faz6_" } } }).catch(() => undefined);
+  if (authCookie) await fetch(baseUrl + "/api/auth/logout", { method: "POST", headers: { Cookie: authCookie } }).catch(() => undefined);
   await prisma.$disconnect();
 }
 
