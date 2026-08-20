@@ -13,6 +13,7 @@ type CachedGeocode = {
   latitude: number;
   longitude: number;
   displayName: string;
+  verificationSource?: string;
 };
 
 const geocodeCache = facilityGeocodes as Record<string, CachedGeocode | null>;
@@ -48,16 +49,16 @@ function resolveLocation(district: string, cached?: CachedGeocode): {
     latitude: cached.latitude,
     longitude: cached.longitude,
     locationSource: "ADDRESS_GEOCODED",
-    locationAccuracy: "EXACT",
+    locationAccuracy: "exact",
     locationLabel: "Gerçek konum",
-    locationDetail: "Adres eşleşmesinden doğrulanan koordinat",
+    locationDetail: cached.verificationSource ?? "Adres eşleşmesinden doğrulanan koordinat",
   };
   const center = districtCenters[district];
   if (center) return {
     latitude: center.latitude,
     longitude: center.longitude,
     locationSource: "DISTRICT_CENTER",
-    locationAccuracy: "APPROXIMATE",
+    locationAccuracy: "district",
     locationLabel: "Yaklaşık konum — ilçe merkezi",
     locationDetail: center.source,
   };
@@ -65,7 +66,7 @@ function resolveLocation(district: string, cached?: CachedGeocode): {
     latitude: null,
     longitude: null,
     locationSource: "NONE",
-    locationAccuracy: "UNKNOWN",
+    locationAccuracy: "unresolved",
     locationLabel: "Konum bulunamadı",
     locationDetail: "Adres veya ilçe merkezi koordinatı bulunamadı",
   };
@@ -109,17 +110,17 @@ export async function getMapData(query: MapQuery): Promise<MapResponse> {
     includeFacilities ? prisma.facility.findMany({
       where: facilityWhere(query),
       orderBy: { sequenceNumber: "asc" },
-      select: { id: true, sequenceNumber: true, name: true, district: true, facilityType: true, constructionYear: true, isSynthetic: true },
+      select: { id: true, sequenceNumber: true, name: true, district: true, address: true, facilityType: true, constructionYear: true, isSynthetic: true, source: true },
     }) : [],
     includeDormitories ? prisma.dormitory.findMany({
       where: dormitoryWhere(query),
       orderBy: [{ district: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, district: true, gender: true, capacity: true, isSynthetic: true },
+      select: { id: true, name: true, district: true, gender: true, capacity: true, isSynthetic: true, source: true },
     }) : [],
     includeYouthCenters ? prisma.youthCenter.findMany({
       where: youthWhere(query),
       orderBy: [{ district: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, district: true, capacity: true, activityCount: true, isSynthetic: true },
+      select: { id: true, name: true, district: true, capacity: true, activityCount: true, isSynthetic: true, source: true },
     }) : [],
     Promise.all([
       prisma.facility.findMany({ distinct: ["district"], select: { district: true } }),
@@ -137,6 +138,8 @@ export async function getMapData(query: MapQuery): Promise<MapResponse> {
       name: facility.name,
       district: facility.district,
       category: facility.facilityType,
+      address: facility.address,
+      dataSource: facility.source,
       ...resolveLocation(facility.district, geocodeCache[String(facility.sequenceNumber)] ?? undefined),
       isSynthetic: facility.isSynthetic,
       detailHref: `/tesisler/${facility.id}`,
@@ -152,6 +155,8 @@ export async function getMapData(query: MapQuery): Promise<MapResponse> {
       name: dormitory.name,
       district: dormitory.district,
       category: `${genderLabels[dormitory.gender]} yurdu`,
+      address: null,
+      dataSource: dormitory.source,
       ...resolveLocation(dormitory.district),
       isSynthetic: dormitory.isSynthetic,
       detailHref: `/yurtlar/${dormitory.id}`,
@@ -167,6 +172,8 @@ export async function getMapData(query: MapQuery): Promise<MapResponse> {
       name: center.name,
       district: center.district,
       category: "Gençlik merkezi",
+      address: null,
+      dataSource: center.source,
       ...resolveLocation(center.district),
       isSynthetic: center.isSynthetic,
       detailHref: `/genclik-merkezleri?search=${encodeURIComponent(center.name)}`,
@@ -177,9 +184,9 @@ export async function getMapData(query: MapQuery): Promise<MapResponse> {
     })),
   ];
 
-  const exact = items.filter((item) => item.locationAccuracy === "EXACT").length;
-  const approximate = items.filter((item) => item.locationAccuracy === "APPROXIMATE").length;
-  const unavailable = items.filter((item) => item.locationAccuracy === "UNKNOWN").length;
+  const exact = items.filter((item) => item.locationAccuracy === "exact").length;
+  const approximate = items.filter((item) => item.locationAccuracy === "district").length;
+  const unavailable = items.filter((item) => item.locationAccuracy === "unresolved").length;
   const districtOptions = districts.flat().map((item) => ({ value: item.district, label: item.district }));
 
   return {
@@ -192,9 +199,9 @@ export async function getMapData(query: MapQuery): Promise<MapResponse> {
     },
     summary: { total: items.length, mapped: exact + approximate, exact, approximate, unavailable },
     legend: [
-      { source: "ADDRESS_GEOCODED", accuracy: "EXACT", label: "Gerçek konum" },
-      { source: "DISTRICT_CENTER", accuracy: "APPROXIMATE", label: "Yaklaşık konum — ilçe merkezi" },
-      { source: "NONE", accuracy: "UNKNOWN", label: "Konum bulunamadı" },
+      { source: "ADDRESS_GEOCODED", accuracy: "exact", label: "Gerçek konum" },
+      { source: "DISTRICT_CENTER", accuracy: "district", label: "Yaklaşık konum — ilçe merkezi" },
+      { source: "NONE", accuracy: "unresolved", label: "Konum bulunamadı" },
     ],
   };
 }

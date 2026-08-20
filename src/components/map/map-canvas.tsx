@@ -50,15 +50,30 @@ function createPopupContent(group: MarkerGroup) {
     title.textContent = item.name;
     const detail = document.createElement("p");
     detail.className = "mt-0.5 text-xs text-slate-500";
-    detail.textContent = `${item.district} · ${item.category}`;
+    detail.textContent = item.category;
+    const metadata = document.createElement("dl");
+    metadata.className = "mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-xs text-slate-600";
+    for (const [label, value] of [
+      ["İlçe", item.district],
+      ["Adres", item.address ?? "Belirtilmemiş"],
+      ["Veri kaynağı", item.dataSource],
+      ["Konum kaynağı", item.locationDetail],
+    ]) {
+      const term = document.createElement("dt");
+      term.className = "font-medium text-slate-700";
+      term.textContent = label;
+      const description = document.createElement("dd");
+      description.textContent = value;
+      metadata.append(term, description);
+    }
     const accuracy = document.createElement("p");
-    accuracy.className = `mt-2 text-xs font-medium ${item.locationAccuracy === "EXACT" ? "text-emerald-700" : "text-amber-700"}`;
+    accuracy.className = `mt-2 text-xs font-medium ${item.locationAccuracy === "exact" ? "text-emerald-700" : "text-amber-700"}`;
     accuracy.textContent = item.locationLabel;
     const link = document.createElement("a");
     link.className = "mt-2 inline-flex font-medium text-blue-700 hover:text-blue-900";
     link.href = item.detailHref;
     link.textContent = "Detayları gör";
-    article.append(title, detail, accuracy, link);
+    article.append(title, detail, metadata, accuracy, link);
     container.append(article);
   }
   return container;

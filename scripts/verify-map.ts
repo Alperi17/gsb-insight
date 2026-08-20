@@ -51,12 +51,14 @@ try {
   check("Yurt marker verileri", dormitories.items.length === 11 && dormitories.items.every((item) => item.entityType === "dormitory"), `${dormitories.items.length} yurt`);
   check("Gençlik merkezi marker verileri", youthCenters.items.length === 12 && youthCenters.items.every((item) => item.entityType === "youth-center"), `${youthCenters.items.length} merkez`);
 
-  const exactLegend = all.legend.find((item) => item.accuracy === "EXACT");
-  const approximateLegend = all.legend.find((item) => item.accuracy === "APPROXIMATE");
-  const unavailableLegend = all.legend.find((item) => item.accuracy === "UNKNOWN");
+  const exactLegend = all.legend.find((item) => item.accuracy === "exact");
+  const approximateLegend = all.legend.find((item) => item.accuracy === "district");
+  const unavailableLegend = all.legend.find((item) => item.accuracy === "unresolved");
   check("Gerçek koordinat etiketi", exactLegend?.source === "ADDRESS_GEOCODED" && exactLegend.label === "Gerçek konum", `Gerçek koordinat=${all.summary.exact}`);
-  check("Yaklaşık koordinat etiketi", approximateLegend?.source === "DISTRICT_CENTER" && all.summary.approximate === 103 && all.items.every((item) => item.locationLabel.includes("Yaklaşık")), `Yaklaşık koordinat=${all.summary.approximate}`);
+  check("Yaklaşık koordinat etiketi", approximateLegend?.source === "DISTRICT_CENTER" && all.summary.approximate === 97 && all.items.filter((item) => item.locationAccuracy === "district").every((item) => item.locationLabel.includes("Yaklaşık")), `Yaklaşık koordinat=${all.summary.approximate}`);
   check("Konum bulunamadı durumu", unavailableLegend?.source === "NONE" && unavailableLegend.label === "Konum bulunamadı" && all.summary.unavailable === 0, `Konumsuz=${all.summary.unavailable}`);
+  check("Doğrulanmış tesis koordinatları", facilities.summary.exact === 6 && facilities.items.filter((item) => item.locationAccuracy === "exact").every((item) => item.district === "Merkez" && item.address && item.dataSource), `${facilities.summary.exact} exact tesis`);
+  check("Yanlış Biga eşleşmeleri reddedildi", facilities.items.filter((item) => item.district === "Biga").every((item) => item.locationAccuracy === "district"), "Biga kayıtları güvenli fallback kullanıyor");
 
   const merkez = await getMap("/api/map?district=Merkez", cookie);
   check("İlçe filtresi", merkez.items.length > 0 && merkez.items.every((item) => item.district === "Merkez"), `${merkez.items.length} Merkez kaydı`);

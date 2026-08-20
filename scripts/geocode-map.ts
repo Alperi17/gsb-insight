@@ -1,7 +1,7 @@
 import "dotenv/config";
 
 import Database from "better-sqlite3";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 type FacilityAddress = {
@@ -26,6 +26,7 @@ type CachedLocation = {
   displayName: string;
   geocodedAt: string;
   query: string;
+  verificationSource?: string;
 };
 
 const DATABASE_PATH = path.resolve("prisma", "dev.db");
@@ -54,7 +55,8 @@ function isReliableAddressResult(facility: FacilityAddress, result: NominatimRes
 
   const display = normalized(result.display_name);
   const district = normalized(facility.district === "Merkez" ? "Çanakkale" : facility.district);
-  const nameTokens = normalized(facility.name).split(" ").filter((token) => token.length > 3);
+  const genericTokens = new Set(["biga", "çanakkale", "merkez", "spor", "tesisi", "salonu", "sahası"]);
+  const nameTokens = normalized(facility.name).split(" ").filter((token) => token.length > 3 && !genericTokens.has(token));
   const nameMatch = nameTokens.some((token) => display.includes(token));
   const districtMatch = display.includes(district) || display.includes("çanakkale");
   const preciseType = ["building", "amenity", "leisure", "stadium", "sports_centre", "pitch"].some((value) =>
@@ -83,47 +85,56 @@ const facilities = database.prepare(`
 `).all() as FacilityAddress[];
 database.close();
 
-const cache: Record<string, CachedLocation | null> = {};
+let cache: Record<string, CachedLocation | null> = {};
+try {
+  cache = JSON.parse(await readFile(OUTPUT_PATH, "utf8")) as Record<string, CachedLocation | null>;
+} catch {
+  // The first controlled run starts without a cache file.
+}
 const attemptedAddresses = new Map<string, CachedLocation | null>();
 let requestCount = 0;
 
 for (const facility of facilities) {
+  const key = String(facility.sequenceNumber);
+  if (!facility.address?.trim() || !(key in cache)) continue;
+  attemptedAddresses.set(`${normalized(facility.address)}|${normalized(facility.district)}`, cache[key]);
+}
+
+for (const facility of facilities) {
+  const sequenceKey = String(facility.sequenceNumber);
+  if (sequenceKey in cache) continue;
   if (!facility.address?.trim()) {
-    cache[String(facility.sequenceNumber)] = null;
+    cache[sequenceKey] = null;
     continue;
   }
   const addressKey = `${normalized(facility.address)}|${normalized(facility.district)}`;
   if (attemptedAddresses.has(addressKey)) {
     const cached = attemptedAddresses.get(addressKey);
-    cache[String(facility.sequenceNumber)] = cached ?? null;
+    cache[sequenceKey] = cached ?? null;
     continue;
   }
 
   const district = facility.district === "Merkez" ? "Çanakkale Merkez" : facility.district;
-  const queries = [
-    `${facility.name}, ${facility.address}, ${district}, Çanakkale, Türkiye`,
-    `${facility.address}, ${district}, Çanakkale, Türkiye`,
-  ];
+  const query = `${facility.name}, ${facility.address}, ${district}, Çanakkale, Türkiye`;
   let accepted: CachedLocation | null = null;
 
-  for (const query of queries) {
-    if (requestCount > 0) await wait(requestDelayMs);
-    const results = await geocode(query);
-    requestCount += 1;
-    const result = results.find((candidate) => isReliableAddressResult(facility, candidate));
-    if (!result) continue;
+  if (requestCount > 0) await wait(requestDelayMs);
+  const results = await geocode(query);
+  requestCount += 1;
+  const result = results.find((candidate) => isReliableAddressResult(facility, candidate));
+  if (result) {
     accepted = {
       latitude: Number(result.lat),
       longitude: Number(result.lon),
       displayName: result.display_name,
       geocodedAt: new Date().toISOString(),
       query,
+      verificationSource: "Nominatim / OpenStreetMap",
     };
-    break;
   }
 
   attemptedAddresses.set(addressKey, accepted);
-  cache[String(facility.sequenceNumber)] = accepted;
+  cache[sequenceKey] = accepted;
   console.log(`${facility.sequenceNumber.toString().padStart(2, "0")} ${accepted ? "ADDRESS_GEOCODED" : "DISTRICT_CENTER"} ${facility.name}`);
 }
 

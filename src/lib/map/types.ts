@@ -2,7 +2,7 @@ import type { SelectOption } from "@/lib/modules/types";
 
 export type MapEntityType = "facility" | "dormitory" | "youth-center";
 export type LocationSource = "ADDRESS_GEOCODED" | "DISTRICT_CENTER" | "NONE";
-export type LocationAccuracy = "EXACT" | "APPROXIMATE" | "UNKNOWN";
+export type LocationAccuracy = "exact" | "district" | "unresolved";
 
 export type MapQuery = {
   search: string;
@@ -19,6 +19,8 @@ export type MapMarker = {
   name: string;
   district: string;
   category: string;
+  address: string | null;
+  dataSource: string;
   latitude: number | null;
   longitude: number | null;
   locationSource: LocationSource;
