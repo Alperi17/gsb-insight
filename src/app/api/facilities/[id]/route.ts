@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { apiFailure, apiSuccess } from "@/lib/api/response";
+import { withApiAuth } from "@/lib/auth/api";
 import { getFacilityDetail } from "@/lib/facilities/service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handler(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const id = Number((await params).id);
     const facility = Number.isInteger(id) && id > 0 ? await getFacilityDetail(id) : null;
@@ -15,3 +16,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return apiFailure(error);
   }
 }
+
+export const GET = withApiAuth(handler);

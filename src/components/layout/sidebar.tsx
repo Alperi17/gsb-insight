@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { navigationItems } from "@/components/layout/navigation";
+import type { UserRole } from "@/generated/prisma/enums";
 
 type SidebarProps = {
   open: boolean;
   onClose: () => void;
+  role: UserRole;
 };
 
-export function Sidebar({ open, onClose }: SidebarProps) {
+export function Sidebar({ open, onClose, role }: SidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -52,7 +54,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Ana menü">
           <p className="mb-2 px-3 text-xs font-semibold uppercase text-slate-400">Genel Bakış</p>
           <ul className="space-y-1">
-            {navigationItems.map((item) => {
+            {navigationItems.filter((item) => !("requiredRole" in item) || item.requiredRole === role).map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
               const className = `relative flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium ${

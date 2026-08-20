@@ -1,9 +1,13 @@
 import { connection } from "next/server";
+import { forbidden } from "next/navigation";
 
 import { ImportCenter } from "@/components/import-center/import-center";
 import { getImportDefinitions, getImportHistory } from "@/lib/import-center/service";
+import { verifySession } from "@/lib/auth/dal";
 
 export default async function DataImportPage() {
+  const user = await verifySession();
+  if (user.role !== "DATA_MANAGER") forbidden();
   await connection();
   const [{ groups }, history] = await Promise.all([Promise.resolve(getImportDefinitions()), getImportHistory()]);
   return (

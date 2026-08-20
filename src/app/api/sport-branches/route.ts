@@ -1,2 +1,2 @@
-import { NextRequest } from "next/server";import { apiFailure,apiSuccess } from "@/lib/api/response";import { getSportBranches,parseBranchQuery } from "@/lib/sport-branches/service";
-export const dynamic="force-dynamic";export async function GET(r:NextRequest){try{return apiSuccess(await getSportBranches(parseBranchQuery(Object.fromEntries(r.nextUrl.searchParams))))}catch(e){return apiFailure(e)}}
+import { NextRequest } from "next/server";import { apiFailure,apiSuccess } from "@/lib/api/response";import { withApiAuth } from "@/lib/auth/api";import { getSportBranches,parseBranchQuery } from "@/lib/sport-branches/service";
+export const dynamic="force-dynamic";async function handler(r:NextRequest){try{return apiSuccess(await getSportBranches(parseBranchQuery(Object.fromEntries(r.nextUrl.searchParams))))}catch(e){return apiFailure(e)}}export const GET=withApiAuth(handler);

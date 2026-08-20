@@ -1,18 +1,28 @@
 "use client";
 
-import { Database, Menu } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { ChevronDown, Database, LogOut, Menu, UserRound } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 
 import { getPageTitle } from "@/components/layout/navigation";
 import { GlobalSearch } from "@/components/search/global-search";
+import { roleLabels } from "@/lib/auth/constants";
+import type { AuthUser } from "@/lib/auth/session";
 
 type HeaderProps = {
   onMenuOpen: () => void;
+  user: AuthUser;
 };
 
-export function Header({ onMenuOpen }: HeaderProps) {
+export function Header({ onMenuOpen, user }: HeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const title = getPageTitle(pathname);
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-30 flex min-h-18 flex-wrap items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:flex-nowrap sm:px-6 lg:px-8">
@@ -38,6 +48,17 @@ export function Header({ onMenuOpen }: HeaderProps) {
         <span className="hidden sm:inline">Canlı veritabanı</span>
         <span className="sm:hidden">DB</span>
       </div>
+      <details className="group relative shrink-0">
+        <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 text-sm text-slate-700 hover:bg-slate-50">
+          <span className="grid size-7 place-items-center rounded-md bg-blue-50 text-blue-700"><UserRound className="size-4" /></span>
+          <span className="hidden max-w-28 truncate font-medium md:inline">{roleLabels[user.role]}</span>
+          <ChevronDown className="hidden size-3.5 text-slate-400 transition-transform group-open:rotate-180 md:block" />
+        </summary>
+        <div className="absolute right-0 top-12 z-50 w-64 rounded-md border border-slate-200 bg-white p-2 shadow-lg">
+          <div className="border-b border-slate-100 px-3 py-2"><p className="text-sm font-medium text-slate-900">{roleLabels[user.role]}</p><p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p></div>
+          <button type="button" onClick={logout} className="mt-1 flex h-9 w-full items-center gap-2 rounded-md px-3 text-sm text-red-700 hover:bg-red-50"><LogOut className="size-4" />Çıkış yap</button>
+        </div>
+      </details>
     </header>
   );
 }

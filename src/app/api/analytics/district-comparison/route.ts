@@ -2,8 +2,9 @@ import type { NextRequest } from "next/server";
 
 import { getDistrictAnalytics } from "@/lib/analytics/service";
 import { apiFailure, apiSuccess } from "@/lib/api/response";
+import { withApiAuth } from "@/lib/auth/api";
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   try {
     const analytics = await getDistrictAnalytics(request.nextUrl.searchParams.get("districts") ?? undefined);
     return apiSuccess(analytics, analytics.generatedAt);
@@ -11,3 +12,5 @@ export async function GET(request: NextRequest) {
     return apiFailure(error);
   }
 }
+
+export const GET = withApiAuth(handler);
