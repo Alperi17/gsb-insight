@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Dumbbell,
   LayoutDashboard,
+  Map,
   MonitorCog,
   Upload,
   ShieldCheck,
@@ -15,6 +16,7 @@ import {
 export const navigationItems = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard, enabled: true },
   { label: "Analiz", href: "/analiz", icon: BarChart3, enabled: true },
+  { label: "Harita", href: "/harita", icon: Map, enabled: true },
   { label: "Veri Kalitesi", href: "/veri-kalitesi", icon: ShieldCheck, enabled: true },
   { label: "Veri Import", href: "/veri-import", icon: Upload, enabled: true, requiredRole: "DATA_MANAGER" },
   { label: "Spor Tesisleri", href: "/tesisler", icon: Building2, enabled: true },

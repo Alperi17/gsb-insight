@@ -61,6 +61,17 @@ pnpm verify:day1
 - Yurt boş kapasitesi/doluluk oranı, etkinlik katılım oranı, sporcu-antrenör oranı ve BT çözüm süresi servis katmanında hesaplanır; veritabanına yazılmaz.
 - Etkinlik kayıtlarında tesis/gençlik merkezi ilişkisi bulunmadığından mekân dağılımı uydurulmaz ve arayüzde kapsam notu gösterilir.
 
+## Harita ve Konum
+
+`/harita` ekranı spor tesisleri, yurtlar ve gençlik merkezlerini `/api/map` üzerinden kontrollü marker verisiyle gösterir. Harita BSD-2-Clause lisanslı Leaflet kullanır; taban haritası normal etkileşimli görüntüleme için OpenStreetMap raster tile servisinden alınır.
+
+- Adresle doğrulanan koordinatlar `ADDRESS_GEOCODED / EXACT` olarak etiketlenir.
+- Adres eşleşmesi olmayan kayıtlar sabit ilçe merkezi koordinatına `DISTRICT_CENTER / APPROXIMATE` olarak düşer.
+- İlçe merkezi de bulunamazsa kayıt `NONE / UNKNOWN` durumuyla listelenir ve haritaya marker eklenmez.
+- Marker koordinatlarına rastgele veya görsel amaçlı sapma eklenmez; aynı merkezdeki kayıtlar tür bazında gruplanır.
+- Uygulama çalışma zamanında geocoding isteği yapmaz. `pnpm geocode:map`, yalnızca veri sahibinin açık dış servis aktarım onayıyla, tek seferlik ve saniyede bir isteğin altında çalışan cache hazırlığı içindir.
+- OpenStreetMap atfı haritada görünür tutulur; toplu tile indirme, offline tile cache ve prefetch yapılmaz. Production kullanımında [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/) ve geocoding hazırlığında [Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/) izlenmelidir. OSM topluluk tile servisi SLA sağlamaz; yüksek trafik için uygun bir production provider veya self-hosted tile katmanı seçilmelidir.
+
 ## Kontroller
 
 ```bash
@@ -70,6 +81,7 @@ pnpm verify:day1
 pnpm verify:auth
 pnpm verify:import
 pnpm verify:analytics
+pnpm verify:map
 ```
 
-`verify:auth` için demo parola ortam değişkenlerinin ve çalışan yerel sunucunun hazır olması gerekir. `verify:import` veri yöneticisi hesabıyla import API'lerini doğrular.
+`verify:auth` ve `verify:map` için demo parola ortam değişkenlerinin ve çalışan yerel sunucunun hazır olması gerekir. `verify:import` veri yöneticisi hesabıyla import API'lerini doğrular.

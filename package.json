@@ -16,7 +16,9 @@
     "verify:day1": "tsx scripts/verify-day1.ts",
     "verify:import": "tsx scripts/verify-import-center.ts",
     "verify:auth": "tsx scripts/verify-auth.ts",
-    "verify:analytics": "tsx scripts/verify-analytics.ts"
+    "verify:analytics": "tsx scripts/verify-analytics.ts",
+    "geocode:map": "tsx scripts/geocode-map.ts",
+    "verify:map": "tsx scripts/verify-map.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.9.1",
@@ -24,6 +26,7 @@
     "better-sqlite3": "12.11.1",
     "dotenv": "^17.4.2",
     "exceljs": "^4.4.0",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.31.0",
     "next": "16.3.1",
     "pdfkit": "^0.19.1",
@@ -35,6 +38,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/better-sqlite3": "^9.6.0",
+    "@types/leaflet": "^1.9.22",
     "@types/node": "^20",
     "@types/pdfkit": "^0.17.6",
     "@types/react": "^19",
