@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "data:import:facilities": "tsx scripts/import-facilities.ts",
-    "verify:day1": "tsx scripts/verify-day1.ts"
+    "verify:day1": "tsx scripts/verify-day1.ts",
+    "verify:import": "tsx scripts/verify-import-center.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.9.1",

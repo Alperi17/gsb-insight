@@ -7,6 +7,7 @@ import {
   Dumbbell,
   LayoutDashboard,
   MonitorCog,
+  Upload,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -15,6 +16,7 @@ export const navigationItems = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard, enabled: true },
   { label: "Analiz", href: "/analiz", icon: BarChart3, enabled: true },
   { label: "Veri Kalitesi", href: "/veri-kalitesi", icon: ShieldCheck, enabled: true },
+  { label: "Veri Import", href: "/veri-import", icon: Upload, enabled: true },
   { label: "Spor Tesisleri", href: "/tesisler", icon: Building2, enabled: true },
   { label: "Gençlik Merkezleri", href: "/genclik-merkezleri", icon: Activity, enabled: true },
   { label: "Etkinlikler", href: "/etkinlikler", icon: CalendarDays, enabled: true },
