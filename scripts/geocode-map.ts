@@ -27,6 +27,8 @@ type CachedLocation = {
   geocodedAt: string;
   query: string;
   verificationSource?: string;
+  sourceUrl?: string;
+  verificationMethod?: string;
 };
 
 const DATABASE_PATH = path.resolve("prisma", "dev.db");

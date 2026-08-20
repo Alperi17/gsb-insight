@@ -55,9 +55,10 @@ try {
   const approximateLegend = all.legend.find((item) => item.accuracy === "district");
   const unavailableLegend = all.legend.find((item) => item.accuracy === "unresolved");
   check("Gerçek koordinat etiketi", exactLegend?.source === "ADDRESS_GEOCODED" && exactLegend.label === "Gerçek konum", `Gerçek koordinat=${all.summary.exact}`);
-  check("Yaklaşık koordinat etiketi", approximateLegend?.source === "DISTRICT_CENTER" && all.summary.approximate === 97 && all.items.filter((item) => item.locationAccuracy === "district").every((item) => item.locationLabel.includes("Yaklaşık")), `Yaklaşık koordinat=${all.summary.approximate}`);
+  check("Yaklaşık koordinat etiketi", approximateLegend?.source === "DISTRICT_CENTER" && all.summary.approximate === 85 && all.items.filter((item) => item.locationAccuracy === "district").every((item) => item.locationLabel.includes("Yaklaşık")), `Yaklaşık koordinat=${all.summary.approximate}`);
   check("Konum bulunamadı durumu", unavailableLegend?.source === "NONE" && unavailableLegend.label === "Konum bulunamadı" && all.summary.unavailable === 0, `Konumsuz=${all.summary.unavailable}`);
-  check("Doğrulanmış tesis koordinatları", facilities.summary.exact === 6 && facilities.items.filter((item) => item.locationAccuracy === "exact").every((item) => item.district === "Merkez" && item.address && item.dataSource), `${facilities.summary.exact} exact tesis`);
+  check("Doğrulanmış tesis koordinatları", facilities.summary.exact === 18 && facilities.summary.approximate === 62 && facilities.items.filter((item) => item.locationAccuracy === "exact").every((item) => item.address && item.dataSource && item.verificationMethod), `${facilities.summary.exact} exact tesis`);
+  check("Yeni konum kaynakları", facilities.items.filter((item) => item.locationAccuracy === "exact" && item.locationSourceUrl).length === 12, "12 yeni exact kayıt kaynak URL'si taşıyor");
   check("Yanlış Biga eşleşmeleri reddedildi", facilities.items.filter((item) => item.district === "Biga").every((item) => item.locationAccuracy === "district"), "Biga kayıtları güvenli fallback kullanıyor");
 
   const merkez = await getMap("/api/map?district=Merkez", cookie);

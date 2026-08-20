@@ -27,6 +27,8 @@ export type MapMarker = {
   locationAccuracy: LocationAccuracy;
   locationLabel: string;
   locationDetail: string;
+  locationSourceUrl: string | null;
+  verificationMethod: string;
   isSynthetic: boolean;
   detailHref: string;
   facts: { label: string; value: string }[];

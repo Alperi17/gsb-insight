@@ -14,6 +14,8 @@ type CachedGeocode = {
   longitude: number;
   displayName: string;
   verificationSource?: string;
+  sourceUrl?: string;
+  verificationMethod?: string;
 };
 
 const geocodeCache = facilityGeocodes as Record<string, CachedGeocode | null>;
@@ -44,6 +46,8 @@ function resolveLocation(district: string, cached?: CachedGeocode): {
   locationAccuracy: LocationAccuracy;
   locationLabel: string;
   locationDetail: string;
+  locationSourceUrl: string | null;
+  verificationMethod: string;
 } {
   if (cached) return {
     latitude: cached.latitude,
@@ -52,6 +56,8 @@ function resolveLocation(district: string, cached?: CachedGeocode): {
     locationAccuracy: "exact",
     locationLabel: "Gerçek konum",
     locationDetail: cached.verificationSource ?? "Adres eşleşmesinden doğrulanan koordinat",
+    locationSourceUrl: cached.sourceUrl ?? null,
+    verificationMethod: cached.verificationMethod ?? "Adres ve tesis bilgileri kamuya açık kaynaklarla doğrulandı",
   };
   const center = districtCenters[district];
   if (center) return {
@@ -61,6 +67,8 @@ function resolveLocation(district: string, cached?: CachedGeocode): {
     locationAccuracy: "district",
     locationLabel: "Yaklaşık konum — ilçe merkezi",
     locationDetail: center.source,
+    locationSourceUrl: null,
+    verificationMethod: "Tesis koordinatı doğrulanamadığı için ilçe merkezi kullanıldı",
   };
   return {
     latitude: null,
@@ -69,6 +77,8 @@ function resolveLocation(district: string, cached?: CachedGeocode): {
     locationAccuracy: "unresolved",
     locationLabel: "Konum bulunamadı",
     locationDetail: "Adres veya ilçe merkezi koordinatı bulunamadı",
+    locationSourceUrl: null,
+    verificationMethod: "Doğrulanabilir tesis veya ilçe merkezi koordinatı bulunamadı",
   };
 }
 

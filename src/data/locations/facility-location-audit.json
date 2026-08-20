@@ -1,0 +1,19 @@
+{
+  "verifiedAt": "2026-08-20T00:00:00.000Z",
+  "method": "Tesis adı, ilçe ve adres; resmi kamu kayıtları ve OpenStreetMap nesneleriyle birlikte doğrulandı.",
+  "newlyVerified": [
+    { "sequenceNumbers": [8, 9], "facilityName": "Anafartalar Olimpik Kapalı Yüzme Havuzu", "district": "Merkez", "latitude": 40.1624295, "longitude": 26.412068, "accuracy": "exact", "source": "https://www.openstreetmap.org/way/500400795", "verificationMethod": "Ad, tesis türü, mahalle ve açık adres eşleşmesi" },
+    { "sequenceNumbers": [10, 11], "facilityName": "Anafartalar Spor Salonu", "district": "Merkez", "latitude": 40.162088, "longitude": 26.4113461, "accuracy": "exact", "source": "https://www.openstreetmap.org/way/500400794", "verificationMethod": "Ad, mahalle, sokak ve komşu yüzme havuzu eşleşmesi" },
+    { "sequenceNumbers": [14], "facilityName": "Hastane Bayırı Semt Futbol Sahası", "district": "Merkez", "latitude": 40.1552133, "longitude": 26.4113384, "accuracy": "exact", "source": "https://www.openstreetmap.org/way/500400800", "verificationMethod": "Ad varyantı, halı saha türü, mahalle ve açık adres eşleşmesi" },
+    { "sequenceNumbers": [24, 25], "facilityName": "Atatürk Stadı", "district": "Bayramiç", "latitude": 39.8055161, "longitude": 26.6075241, "accuracy": "exact", "source": "https://www.openstreetmap.org/way/208607248", "verificationMethod": "Ad, ilçe, mahalle ve resmi envanter adresi eşleşmesi" },
+    { "sequenceNumbers": [61], "facilityName": "Mehmetçik Futbol Sahası", "district": "Gelibolu", "latitude": 40.4098058, "longitude": 26.6657429, "accuracy": "exact", "source": "https://www.openstreetmap.org/way/322874812", "verificationMethod": "Tesis adı, ilçe, mahalle ve spor kompleksi ilişkisi" },
+    { "sequenceNumbers": [70, 71, 72], "facilityName": "Lapseki Futbol Sahası", "district": "Lapseki", "latitude": 40.3627403, "longitude": 26.6915957, "accuracy": "exact", "source": "https://www.openstreetmap.org/way/573340509", "verificationMethod": "İlçe, Dalyan yerleşimi, tesis türü ve açık adres eşleşmesi" },
+    { "sequenceNumbers": [74], "facilityName": "Çardak Futbol Sahası", "district": "Lapseki", "latitude": 40.3783065, "longitude": 26.716737, "accuracy": "exact", "source": "https://www.openstreetmap.org/way/573340691", "verificationMethod": "Tesis adı, belde, ilçe ve spor türü eşleşmesi" }
+  ],
+  "rejectedCandidates": [
+    { "facility": "Biga tesisleri", "reason": "OSM'deki yakın spor nesneleri adsız; tesis adı ve açık adresle güvenilir bağ kurulamadı." },
+    { "facility": "Çan Portatif Yüzme Havuzu", "reason": "Bulunan 80. Yıl Yüzme Havuzu farklı bir belediye tesisi." },
+    { "facility": "Yenice Futbol Sahası", "reason": "Bulunan genel Futbol Sahası kaydı Yaykın Mevkii adresini doğrulamıyor." },
+    { "facility": "Çanakkale Gençlik Merkezi Futbol Sahası", "reason": "Bulunan belediye spor merkezi farklı ad ve konumdaki bir tesis." }
+  ]
+}

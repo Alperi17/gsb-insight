@@ -57,7 +57,7 @@ function createPopupContent(group: MarkerGroup) {
       ["İlçe", item.district],
       ["Adres", item.address ?? "Belirtilmemiş"],
       ["Veri kaynağı", item.dataSource],
-      ["Konum kaynağı", item.locationDetail],
+      ["Doğrulama", item.verificationMethod],
     ]) {
       const term = document.createElement("dt");
       term.className = "font-medium text-slate-700";
@@ -66,6 +66,22 @@ function createPopupContent(group: MarkerGroup) {
       description.textContent = value;
       metadata.append(term, description);
     }
+    const sourceTerm = document.createElement("dt");
+    sourceTerm.className = "font-medium text-slate-700";
+    sourceTerm.textContent = "Konum kaynağı";
+    const sourceDescription = document.createElement("dd");
+    if (item.locationSourceUrl) {
+      const sourceLink = document.createElement("a");
+      sourceLink.className = "font-medium text-blue-700 underline-offset-2 hover:underline";
+      sourceLink.href = item.locationSourceUrl;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noreferrer";
+      sourceLink.textContent = item.locationDetail;
+      sourceDescription.append(sourceLink);
+    } else {
+      sourceDescription.textContent = item.locationDetail;
+    }
+    metadata.append(sourceTerm, sourceDescription);
     const accuracy = document.createElement("p");
     accuracy.className = `mt-2 text-xs font-medium ${item.locationAccuracy === "exact" ? "text-emerald-700" : "text-amber-700"}`;
     accuracy.textContent = item.locationLabel;
