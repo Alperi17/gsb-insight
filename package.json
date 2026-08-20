@@ -11,9 +11,11 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:auth": "tsx prisma/seed-auth.ts",
     "data:import:facilities": "tsx scripts/import-facilities.ts",
     "verify:day1": "tsx scripts/verify-day1.ts",
-    "verify:import": "tsx scripts/verify-import-center.ts"
+    "verify:import": "tsx scripts/verify-import-center.ts",
+    "verify:auth": "tsx scripts/verify-auth.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.9.1",
