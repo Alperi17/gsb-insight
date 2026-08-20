@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useRouter } from "next/navigation";
 
 import { ChartPanel } from "@/components/dashboard/chart-panel";
 import { EmptyState } from "@/components/dashboard/empty-state";
@@ -32,12 +33,18 @@ function shorten(value: string, limit: number) {
 }
 
 export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
+  const router = useRouter();
   const hasFacilityData = charts.facilitiesByDistrict.length > 0 || charts.facilitiesByType.length > 0;
   const hasTicketData = charts.ticketsByStatus.length > 0 || charts.ticketsByCategory.length > 0;
+  function openDetail(entry: unknown) {
+    const candidate = entry as { href?: string; payload?: { href?: string } };
+    const href = candidate.payload?.href ?? candidate.href;
+    if (href) router.push(href);
+  }
 
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-      <ChartPanel title="Tesis dağılımı" description="İlçelere göre kayıtlı spor tesisi sayısı" detailHref="/tesisler">
+      <ChartPanel title="Tesis dağılımı" description="İlçelere göre kayıtlı spor tesisi sayısı" detailHref="/tesisler" provenance="real" sourceLabel="Tesisler.xlsx">
         {hasFacilityData ? (
           <div className="h-[360px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -46,14 +53,14 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
                 <XAxis type="number" allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis dataKey="name" type="category" width={82} tick={{ fill: "#475569", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(value) => [integerFormatter.format(Number(value)), "Tesis"]} />
-                <Bar dataKey="value" name="Tesis" fill="#2563eb" radius={[0, 3, 3, 0]} maxBarSize={18} />
+                <Bar dataKey="value" name="Tesis" fill="#2563eb" radius={[0, 3, 3, 0]} maxBarSize={18} cursor="pointer" onClick={openDetail} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         ) : <EmptyState />}
       </ChartPanel>
 
-      <ChartPanel title="Tesis türleri" description="En yoğun tesis türleri ve diğer kayıtlar">
+      <ChartPanel title="Tesis türleri" description="En yoğun tesis türleri ve diğer kayıtlar" provenance="real" sourceLabel="Tesisler.xlsx">
         {charts.facilitiesByType.length ? (
           <div className="h-[360px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -62,14 +69,14 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
                 <XAxis type="number" allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis dataKey="name" type="category" width={128} tickFormatter={(value) => shorten(String(value), 20)} tick={{ fill: "#475569", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(value) => [integerFormatter.format(Number(value)), "Tesis"]} />
-                <Bar dataKey="value" name="Tesis" fill="#0f766e" radius={[0, 3, 3, 0]} maxBarSize={22} />
+                <Bar dataKey="value" name="Tesis" fill="#0f766e" radius={[0, 3, 3, 0]} maxBarSize={22} cursor="pointer" onClick={openDetail} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         ) : <EmptyState />}
       </ChartPanel>
 
-      <ChartPanel title="Yurt doluluk oranları" description="Gerçek kapasite ve sentetik güncel doluluk karşılaştırması" className="xl:col-span-2" detailHref="/yurtlar?sort=occupancyRate&order=desc">
+      <ChartPanel title="Yurt doluluk oranları" description="Gerçek kapasite ve sentetik güncel doluluk karşılaştırması" className="xl:col-span-2" detailHref="/yurtlar?sort=occupancyRate&order=desc" provenance="mixed" sourceLabel="Kurum kapasitesi + deterministik doluluk">
         {charts.dormitoryOccupancy.length ? (
           <div className="h-[430px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -84,19 +91,19 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
                     return [`%${Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} · ${integerFormatter.format(payload.currentOccupancy)} / ${integerFormatter.format(payload.capacity)}`, name];
                   }}
                 />
-                <Bar dataKey="occupancyRate" name="Doluluk" fill="#2563eb" radius={[0, 3, 3, 0]} maxBarSize={18} />
+                <Bar dataKey="occupancyRate" name="Doluluk" fill="#2563eb" radius={[0, 3, 3, 0]} maxBarSize={18} cursor="pointer" onClick={openDetail} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         ) : <EmptyState message="Yurt doluluk kaydı bulunamadı." />}
       </ChartPanel>
 
-      <ChartPanel title="BT talepleri durumu" description="Taleplerin işlem aşamalarına göre dağılımı" detailHref="/bilgi-islem">
+      <ChartPanel title="BT talepleri durumu" description="Taleplerin işlem aşamalarına göre dağılımı" detailHref="/bilgi-islem" provenance="synthetic" sourceLabel="Deterministik seed">
         {hasTicketData ? (
           <div className="h-[320px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={charts.ticketsByStatus} dataKey="value" nameKey="name" innerRadius={62} outerRadius={96} paddingAngle={2}>
+                <Pie data={charts.ticketsByStatus} dataKey="value" nameKey="name" innerRadius={62} outerRadius={96} paddingAngle={2} cursor="pointer" onClick={openDetail}>
                   {charts.ticketsByStatus.map((entry, index) => <Cell key={entry.name} fill={statusColors[index % statusColors.length]} />)}
                 </Pie>
                 <Tooltip contentStyle={tooltipStyle} formatter={(value) => [integerFormatter.format(Number(value)), "Talep"]} />
@@ -107,7 +114,7 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
         ) : <EmptyState />}
       </ChartPanel>
 
-      <ChartPanel title="BT talep kategorileri" description="Destek yükünün talep türlerine göre görünümü">
+      <ChartPanel title="BT talep kategorileri" description="Destek yükünün talep türlerine göre görünümü" provenance="synthetic" sourceLabel="Deterministik seed">
         {charts.ticketsByCategory.length ? (
           <div className="h-[320px] min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -116,7 +123,7 @@ export function DashboardCharts({ charts }: { charts: DashboardCharts }) {
                 <XAxis dataKey="name" tick={{ fill: "#475569", fontSize: 11 }} axisLine={false} tickLine={false} interval={0} />
                 <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(value) => [integerFormatter.format(Number(value)), "Talep"]} />
-                <Bar dataKey="value" name="Talep" fill="#dc2626" radius={[3, 3, 0, 0]} maxBarSize={54} />
+                <Bar dataKey="value" name="Talep" fill="#dc2626" radius={[3, 3, 0, 0]} maxBarSize={54} cursor="pointer" onClick={openDetail} />
               </BarChart>
             </ResponsiveContainer>
           </div>

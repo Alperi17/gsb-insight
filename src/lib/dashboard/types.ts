@@ -16,11 +16,15 @@ export type DashboardKpi = {
   value: number;
   format: "number" | "percent";
   provenance: DataProvenance;
+  description: string;
+  sourceLabel: string;
+  href: string;
 };
 
 export type NamedValue = {
   name: string;
   value: number;
+  href?: string;
 };
 
 export type DormitoryOccupancyPoint = {
@@ -31,6 +35,7 @@ export type DormitoryOccupancyPoint = {
   emptyCapacity: number;
   occupancyRate: number;
   isSynthetic: true;
+  href: string;
 };
 
 export type DashboardCharts = {

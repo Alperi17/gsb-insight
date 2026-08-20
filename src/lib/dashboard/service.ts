@@ -83,14 +83,14 @@ export async function getDashboardKpis(): Promise<DashboardKpi[]> {
     : 0;
 
   return [
-    { id: "facilities", label: "Toplam tesis", value: facilityCount, format: "number", provenance: "real" },
-    { id: "youthCenters", label: "Gençlik merkezi", value: youthCenterCount, format: "number", provenance: "synthetic" },
-    { id: "dormitories", label: "Toplam yurt", value: dormitories.length, format: "number", provenance: "real" },
-    { id: "events", label: "Toplam etkinlik", value: eventSummary._count._all, format: "number", provenance: "synthetic" },
-    { id: "personnel", label: "Toplam personel", value: personnelSummary._sum.employeeCount ?? 0, format: "number", provenance: "synthetic" },
-    { id: "occupancyRate", label: "Ort. yurt doluluğu", value: averageOccupancyRate, format: "percent", provenance: "mixed" },
-    { id: "openTickets", label: "Açık BT talebi", value: openTicketCount, format: "number", provenance: "synthetic" },
-    { id: "participants", label: "Toplam katılımcı", value: eventSummary._sum.participantCount ?? 0, format: "number", provenance: "synthetic" },
+    { id: "facilities", label: "Toplam tesis", value: facilityCount, format: "number", provenance: "real", description: "Excel kaynaklı kayıtlı spor tesisleri", sourceLabel: "Tesisler.xlsx", href: "/tesisler" },
+    { id: "youthCenters", label: "Gençlik merkezi", value: youthCenterCount, format: "number", provenance: "synthetic", description: "İl genelindeki merkez kayıtları", sourceLabel: "Deterministik seed", href: "/genclik-merkezleri" },
+    { id: "dormitories", label: "Toplam yurt", value: dormitories.length, format: "number", provenance: "real", description: "Gerçek ad, ilçe, cinsiyet ve kapasite", sourceLabel: "Kurum bilgi notu", href: "/yurtlar" },
+    { id: "events", label: "Toplam etkinlik", value: eventSummary._count._all, format: "number", provenance: "synthetic", description: "Planlanan ve tamamlanan faaliyetler", sourceLabel: "Deterministik seed", href: "/etkinlikler" },
+    { id: "personnel", label: "Toplam personel", value: personnelSummary._sum.employeeCount ?? 0, format: "number", provenance: "synthetic", description: "Toplulaştırılmış personel istatistiği", sourceLabel: "Deterministik seed", href: "/personel" },
+    { id: "occupancyRate", label: "Ort. yurt doluluğu", value: averageOccupancyRate, format: "percent", provenance: "mixed", description: "Kapasite ağırlıklı hesaplanan oran", sourceLabel: "Gerçek kapasite + sentetik doluluk", href: "/yurtlar?sort=occupancyRate&order=desc" },
+    { id: "openTickets", label: "Açık BT talebi", value: openTicketCount, format: "number", provenance: "synthetic", description: "Açık ve işlemde olan talepler", sourceLabel: "Deterministik seed", href: "/bilgi-islem" },
+    { id: "participants", label: "Toplam katılımcı", value: eventSummary._sum.participantCount ?? 0, format: "number", provenance: "synthetic", description: "Etkinlik katılımcılarının toplamı", sourceLabel: "Deterministik seed", href: "/etkinlikler?sort=participantCount&order=desc" },
   ];
 }
 
@@ -118,10 +118,10 @@ export async function getDashboardCharts(): Promise<DashboardCharts> {
 
   return {
     facilitiesByDistrict: facilityDistricts
-      .map((item) => ({ name: item.district, value: item._count._all }))
+      .map((item) => ({ name: item.district, value: item._count._all, href: `/tesisler?district=${encodeURIComponent(item.district)}` }))
       .sort((a, b) => b.value - a.value),
     facilitiesByType: collapseSmallGroups(
-      facilityTypes.map((item) => ({ name: item.facilityType, value: item._count._all })),
+      facilityTypes.map((item) => ({ name: item.facilityType, value: item._count._all, href: `/tesisler?type=${encodeURIComponent(item.facilityType)}` })),
     ),
     dormitoryOccupancy: dormitories.flatMap((dormitory) => {
       const snapshot = dormitory.snapshots[0];
@@ -140,13 +140,14 @@ export async function getDashboardCharts(): Promise<DashboardCharts> {
         emptyCapacity: metrics.emptyCapacity,
         occupancyRate: round(metrics.occupancyRate),
         isSynthetic: true as const,
+        href: `/yurtlar?search=${encodeURIComponent(dormitory.name)}`,
       }];
     }),
     ticketsByStatus: ticketStatuses
-      .map((item) => ({ name: ticketStatusLabels[item.status], value: item._count._all }))
+      .map((item) => ({ name: ticketStatusLabels[item.status], value: item._count._all, href: `/bilgi-islem?status=${item.status}` }))
       .sort((a, b) => b.value - a.value),
     ticketsByCategory: ticketCategories
-      .map((item) => ({ name: item.category, value: item._count._all }))
+      .map((item) => ({ name: item.category, value: item._count._all, href: `/bilgi-islem?category=${encodeURIComponent(item.category)}` }))
       .sort((a, b) => b.value - a.value),
   };
 }
