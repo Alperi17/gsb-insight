@@ -15,6 +15,8 @@ type SidebarProps = {
 
 export function Sidebar({ open, onClose, role }: SidebarProps) {
   const pathname = usePathname();
+  const sections = ["Genel Bakış", "Veri Modülleri", "Yönetim"] as const;
+  const visibleItems = navigationItems.filter((item) => !("requiredRole" in item) || item.requiredRole === role);
 
   return (
     <>
@@ -51,15 +53,17 @@ export function Sidebar({ open, onClose, role }: SidebarProps) {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Ana menü">
-          <p className="mb-2 px-3 text-xs font-semibold uppercase text-slate-400">Genel Bakış</p>
-          <ul className="space-y-1">
-            {navigationItems.filter((item) => !("requiredRole" in item) || item.requiredRole === role).map((item) => {
+        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Ana menü">
+          {sections.map((section) => (
+            <div key={section} className="mb-5 last:mb-0">
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase text-slate-400">{section}</p>
+              <ul className="space-y-1">
+            {visibleItems.filter((item) => item.section === section).map((item) => {
               const Icon = item.icon;
-              const active = pathname === item.href;
-              const className = `relative flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium ${
+              const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+              const className = `relative flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 active
-                  ? "bg-blue-50 text-blue-800"
+                  ? "bg-blue-50 text-blue-900 shadow-[inset_0_0_0_1px_rgb(191_219_254)]"
                   : item.enabled
                     ? "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
                     : "cursor-not-allowed text-slate-400"
@@ -69,7 +73,7 @@ export function Sidebar({ open, onClose, role }: SidebarProps) {
                 <li key={item.href}>
                   {item.enabled ? (
                     <Link href={item.href} className={className} onClick={onClose}>
-                      {active ? <span className="absolute inset-y-2 left-0 w-0.5 bg-blue-700" /> : null}
+                      {active ? <span className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-blue-700" /> : null}
                       <Icon className="size-5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
                       <span className="truncate">{item.label}</span>
                     </Link>
@@ -82,12 +86,14 @@ export function Sidebar({ open, onClose, role }: SidebarProps) {
                 </li>
               );
             })}
-          </ul>
+              </ul>
+            </div>
+          ))}
         </nav>
 
         <div className="border-t border-slate-200 p-4">
-          <div className="flex items-center gap-3 rounded-md bg-slate-50 px-3 py-3">
-            <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+          <div className="flex items-center gap-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-3">
+            <span className="relative flex size-2.5"><span className="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-35" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-600" /></span>
             <span>
               <span className="block text-xs font-medium text-slate-700">Veri bağlantısı aktif</span>
               <span className="block text-xs text-slate-500">Prisma + SQLite</span>

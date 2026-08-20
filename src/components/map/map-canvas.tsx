@@ -46,13 +46,13 @@ function createPopupContent(group: MarkerGroup) {
     const article = document.createElement("article");
     article.className = "border-b border-slate-200 pb-3 last:border-0 last:pb-0";
     const title = document.createElement("p");
-    title.className = "font-semibold text-slate-950";
+    title.className = "pr-5 text-sm font-semibold leading-5 text-slate-950";
     title.textContent = item.name;
     const detail = document.createElement("p");
     detail.className = "mt-0.5 text-xs text-slate-500";
     detail.textContent = item.category;
     const metadata = document.createElement("dl");
-    metadata.className = "mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-xs text-slate-600";
+    metadata.className = "mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-600";
     for (const [label, value] of [
       ["İlçe", item.district],
       ["Adres", item.address ?? "Belirtilmemiş"],
@@ -83,10 +83,10 @@ function createPopupContent(group: MarkerGroup) {
     }
     metadata.append(sourceTerm, sourceDescription);
     const accuracy = document.createElement("p");
-    accuracy.className = `mt-2 text-xs font-medium ${item.locationAccuracy === "exact" ? "text-emerald-700" : "text-amber-700"}`;
-    accuracy.textContent = item.locationLabel;
+    accuracy.className = `mt-3 inline-flex rounded px-2 py-1 text-xs font-semibold ${item.locationAccuracy === "exact" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`;
+    accuracy.textContent = item.locationAccuracy === "exact" ? `✓ ${item.locationLabel}` : `≈ ${item.locationLabel}`;
     const link = document.createElement("a");
-    link.className = "mt-2 inline-flex font-medium text-blue-700 hover:text-blue-900";
+    link.className = "mt-3 flex w-fit font-semibold text-blue-700 hover:text-blue-900";
     link.href = item.detailHref;
     link.textContent = "Detayları gör";
     article.append(title, detail, metadata, accuracy, link);
@@ -134,10 +134,12 @@ export function MapCanvas({ items, selectedKey, onSelect }: { items: MapMarker[]
     for (const group of groups) {
       const baseRadius = { facility: 10, dormitory: 7, "youth-center": 4 }[group.entityType];
       const radius = Math.min(baseRadius + 8, baseRadius + Math.log2(group.items.length + 1) * 1.7);
+      const exact = group.items.every((item) => item.locationAccuracy === "exact");
       const marker = L.circleMarker([group.latitude, group.longitude], {
         radius,
-        color: "#ffffff",
-        weight: 2,
+        color: exact ? "#059669" : "#f59e0b",
+        weight: 3,
+        dashArray: exact ? undefined : "4 3",
         fillColor: entityColors[group.entityType],
         fillOpacity: 0.92,
       });

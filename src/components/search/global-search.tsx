@@ -152,7 +152,7 @@ export function GlobalSearch() {
 
   return (
     <div ref={rootRef} className="relative w-full">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-blue-700" aria-hidden="true" />
       <input
         ref={inputRef}
         type="text"
@@ -166,11 +166,12 @@ export function GlobalSearch() {
         aria-expanded={panelVisible}
         aria-controls="global-search-results"
         aria-activedescendant={activeIndex >= 0 && items[activeIndex] ? `search-result-${items[activeIndex].type}-${items[activeIndex].id}` : undefined}
-        className="h-10 w-full rounded-md border border-slate-200 bg-slate-50 pl-9 pr-9 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+        className="h-10 w-full rounded-md border border-slate-200 bg-slate-50 pl-9 pr-14 text-sm text-slate-900 outline-none placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
         onChange={(event) => handleChange(event.target.value)}
         onFocus={() => setOpen(Boolean(normalizedQuery))}
         onKeyDown={handleKeyDown}
       />
+      {!query ? <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 lg:block">/</kbd> : null}
       {query ? (
         <button type="button" title="Aramayı temizle" aria-label="Aramayı temizle" className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-slate-400 hover:bg-slate-200 hover:text-slate-700" onClick={() => { handleChange(""); inputRef.current?.focus(); }}>
           <X className="size-4" aria-hidden="true" />

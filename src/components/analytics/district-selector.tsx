@@ -20,11 +20,12 @@ export function DistrictSelector({ availableDistricts, selectedDistricts }: { av
   }
 
   return (
-    <fieldset className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5" aria-busy={pending}>
+    <fieldset className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42_/_0.03)] sm:p-5" aria-busy={pending}>
       <div className="flex items-center justify-between gap-4">
         <legend className="text-sm font-semibold text-slate-900">Karşılaştırılacak ilçeler</legend>
         <span className="flex items-center gap-2 text-xs tabular-nums text-slate-500">{pending ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : null}{current.length}/4 seçili</span>
       </div>
+      <p className="mt-1 text-xs text-slate-500">En az 1, en fazla 4 ilçe seçin. Sonuçlar seçimle birlikte güncellenir.</p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {availableDistricts.map((district) => {
           const checked = current.includes(district);

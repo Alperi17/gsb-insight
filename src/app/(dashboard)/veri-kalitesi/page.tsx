@@ -21,13 +21,13 @@ export default async function DataQualityPage() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <header><p className="text-sm font-medium text-blue-700">Veri Yönetişimi</p><h1 className="mt-1 text-2xl font-semibold text-slate-950 sm:text-3xl">Veri Kalitesi Merkezi</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">Uygulamadaki gerçek, sentetik ve servis katmanında hesaplanan verilerin kaynağını ve kapsamını tek görünümde izleyin.</p></header>
+      <header className="border-b border-slate-200 pb-5"><p className="text-sm font-medium text-blue-700">Veri Yönetişimi</p><h1 className="mt-1 text-2xl font-semibold text-slate-950 sm:text-3xl">Veri Kalitesi Merkezi</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">Uygulamadaki gerçek, sentetik ve servis katmanında hesaplanan verilerin kaynağını ve kapsamını tek görünümde izleyin.</p></header>
 
       <section aria-label="Veri kaynağı özeti" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {kpis.map((item) => { const Icon = item.icon; return <article key={item.key} className="rounded-lg border border-slate-200 bg-white p-4"><div className={`grid size-9 place-items-center rounded-md ${item.color}`}><Icon className="size-4.5" aria-hidden="true" /></div><p className="mt-4 text-xs font-medium text-slate-500">{item.label}</p><p className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{number.format(item.value)}</p></article>; })}
+        {kpis.map((item) => { const Icon = item.icon; return <article key={item.key} className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42_/_0.03)]"><div className={`grid size-9 place-items-center rounded-md ${item.color}`}><Icon className="size-4.5" aria-hidden="true" /></div><p className="mt-4 text-xs font-medium text-slate-500">{item.label}</p><p className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{number.format(item.value)}</p></article>; })}
       </section>
 
-      <div className="border-y border-slate-200 py-4 text-xs leading-5 text-slate-500"><strong className="text-slate-700">Sayım yöntemi:</strong> Toplam kayıt, yedi ana veri grubundaki satırları bir kez sayar. Karma grupların gerçek referansları ve sentetik alt bileşenleri ayrıca ikinci kez eklenmez. Hesaplanan metrikler kayıt değil, uygulamada türetilen metrik türleridir.</div>
+      <div className="rounded-md border border-blue-200 bg-blue-50/60 px-4 py-3 text-xs leading-5 text-slate-600"><strong className="text-blue-900">Sayım yöntemi:</strong> Toplam kayıt, yedi ana veri grubundaki satırları bir kez sayar. Karma grupların gerçek referansları ve sentetik alt bileşenleri ayrıca ikinci kez eklenmez. Hesaplanan metrikler kayıt değil, uygulamada türetilen metrik türleridir.</div>
 
       <DataQualityTable groups={quality.groups} />
 

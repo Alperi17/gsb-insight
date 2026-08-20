@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #f5f7fa;
   --foreground: #0f172a;
+  --surface: #ffffff;
+  --border: #dfe4ea;
+  --brand: #1d4ed8;
+  --brand-strong: #1e40af;
 }
 
 @theme inline {
@@ -16,4 +20,38 @@ body {
   color: var(--foreground);
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
   letter-spacing: 0;
+  min-width: 320px;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #dbeafe;
+  color: #172554;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+button,
+a,
+input,
+select {
+  transition-duration: 150ms;
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+}
+
+.leaflet-popup-content-wrapper {
+  border: 1px solid #dfe4ea;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.14);
+}
+
+.leaflet-popup-content {
+  margin: 16px;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
 }

@@ -67,7 +67,7 @@ export function MapExplorer() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <header>
+      <header className="border-b border-slate-200 pb-5">
         <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold text-slate-950 sm:text-3xl">Harita</h1><span className="rounded bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">Konum görünümü</span></div>
         <p className="mt-2 max-w-3xl text-sm text-slate-500">Spor tesisleri, yurtlar ve gençlik merkezlerini konum doğruluğu açıkça belirtilerek inceleyin.</p>
       </header>
@@ -81,14 +81,14 @@ export function MapExplorer() {
         <div className="flex items-center gap-2"><button type="submit" className="flex h-10 items-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-medium text-white hover:bg-blue-800"><Filter className="size-4" aria-hidden="true" />Filtrele</button><Link href="/harita" className="grid h-10 place-items-center rounded-md border border-slate-200 px-3 text-sm font-medium text-slate-600 hover:bg-slate-50">Temizle</Link></div>
       </form>
 
-      {data ? <section className="grid grid-cols-2 gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-4"><SummaryCard label="Toplam sonuç" value={data.summary.total} /><SummaryCard label="Gerçek koordinat" value={data.summary.exact} tone="emerald" /><SummaryCard label="Yaklaşık koordinat" value={data.summary.approximate} tone="amber" /><SummaryCard label="Konumu bulunamayan" value={data.summary.unavailable} tone="red" /></section> : null}
+      {data ? <section className="grid grid-cols-2 gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42_/_0.03)] sm:grid-cols-4"><SummaryCard label="Toplam sonuç" value={data.summary.total} /><SummaryCard label="Gerçek koordinat" value={data.summary.exact} tone="emerald" /><SummaryCard label="Yaklaşık koordinat" value={data.summary.approximate} tone="amber" /><SummaryCard label="Konumu bulunamayan" value={data.summary.unavailable} tone="red" /></section> : null}
 
       {error && !loading ? <div className="flex min-h-60 flex-col items-center justify-center rounded-lg border border-red-200 bg-white p-8 text-center"><TriangleAlert className="size-8 text-red-600" aria-hidden="true" /><p className="mt-3 font-medium text-slate-900">{error}</p><button type="button" onClick={() => { setLoadedQuery(null); setReloadKey((value) => value + 1); }} className="mt-4 rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white">Yeniden dene</button></div> : null}
 
       {!error && loading && !data ? <div className="grid min-h-[430px] place-items-center rounded-lg border border-slate-200 bg-white text-sm text-slate-500">Konum verileri yükleniyor...</div> : null}
 
       {!error && data ? (
-        <section className="grid grid-cols-1 overflow-hidden rounded-lg border border-slate-200 bg-white xl:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="grid grid-cols-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_1px_3px_rgb(15_23_42_/_0.05)] xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="relative h-[430px] w-full min-w-0 max-w-full overflow-hidden border-b border-slate-200 sm:h-[520px] xl:h-[650px] xl:border-b-0 xl:border-r">
             {mappedItems.length ? <MapLoader items={mappedItems} selectedKey={selectedKey} onSelect={setSelectedKey} /> : <div className="grid h-full place-items-center bg-slate-50 p-8 text-center"><div><MapPin className="mx-auto size-8 text-slate-400" aria-hidden="true" /><p className="mt-3 font-medium text-slate-800">Haritada gösterilecek konum yok</p><p className="mt-1 text-sm text-slate-500">Filtreleri temizleyerek yeniden deneyin.</p></div></div>}
             {loading ? <div className="pointer-events-none absolute inset-x-0 top-0 h-1 animate-pulse bg-blue-600" /> : null}
@@ -96,7 +96,7 @@ export function MapExplorer() {
           <div className="flex min-h-0 flex-col xl:h-[650px]">
             <div className="border-b border-slate-200 px-4 py-3"><div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-950">Sonuçlar</h2><p className="text-xs text-slate-500">{data.items.length.toLocaleString("tr-TR")} kayıt</p></div><LocateFixed className="size-5 text-blue-700" aria-hidden="true" /></div></div>
             <div className="max-h-[480px] divide-y divide-slate-100 overflow-y-auto xl:max-h-none xl:flex-1">
-              {data.items.map((item) => <button key={item.key} type="button" onClick={() => item.latitude !== null && setSelectedKey(item.key)} className={`block w-full px-4 py-3 text-left hover:bg-slate-50 ${selectedKey === item.key ? "bg-blue-50" : ""}`}><div className="flex items-start gap-3"><span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${entityDots[item.entityType]}`} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-900">{item.name}</span><span className="mt-0.5 block text-xs text-slate-500">{item.district} · {entityLabels[item.entityType]}</span><span className="mt-2 block"><LocationBadge accuracy={item.locationAccuracy} label={item.locationLabel} /></span></span></div></button>)}
+              {data.items.map((item) => <button key={item.key} type="button" onClick={() => item.latitude !== null && setSelectedKey(item.key)} className={`block w-full px-4 py-3 text-left outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${selectedKey === item.key ? "bg-blue-50 shadow-[inset_3px_0_0_#1d4ed8]" : ""}`}><div className="flex items-start gap-3"><span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${entityDots[item.entityType]}`} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-900">{item.name}</span><span className="mt-0.5 block text-xs text-slate-500">{item.district} · {entityLabels[item.entityType]}</span><span className="mt-2 block"><LocationBadge accuracy={item.locationAccuracy} label={item.locationLabel} /></span></span></div></button>)}
               {!data.items.length ? <div className="grid min-h-48 place-items-center p-6 text-center"><div><Building2 className="mx-auto size-7 text-slate-400" aria-hidden="true" /><p className="mt-2 text-sm font-medium text-slate-700">Filtrelerle eşleşen kayıt bulunamadı.</p></div></div> : null}
             </div>
             <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-500">Yaklaşık markerlar gerçek tesis koordinatı değildir; ilgili ilçe merkezini gösterir.</div>
@@ -104,7 +104,7 @@ export function MapExplorer() {
         </section>
       ) : null}
 
-      <section className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500"><span className="font-medium text-slate-700">Marker türleri:</span>{Object.entries(entityLabels).map(([key, label]) => <span key={key} className="flex items-center gap-2"><span className={`size-2.5 rounded-full ${entityDots[key as keyof typeof entityDots]}`} />{label}</span>)}<span className="ml-auto">Harita: © OpenStreetMap katkıda bulunanlar</span></section>
+      <section className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-md border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500"><span className="font-medium text-slate-700">Marker türleri:</span>{Object.entries(entityLabels).map(([key, label]) => <span key={key} className="flex items-center gap-2"><span className={`size-2.5 rounded-full ${entityDots[key as keyof typeof entityDots]}`} />{label}</span>)}<span className="flex items-center gap-2"><span className="size-3 rounded-full border-2 border-emerald-600" />Exact</span><span className="flex items-center gap-2"><span className="size-3 rounded-full border-2 border-dashed border-amber-500" />District</span><span className="ml-auto">Harita: © OpenStreetMap katkıda bulunanlar</span></section>
     </div>
   );
 }

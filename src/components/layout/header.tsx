@@ -3,7 +3,7 @@
 import { ChevronDown, Database, LogOut, Menu, UserRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
-import { getPageTitle } from "@/components/layout/navigation";
+import { getPageSection, getPageTitle } from "@/components/layout/navigation";
 import { GlobalSearch } from "@/components/search/global-search";
 import { roleLabels } from "@/lib/auth/constants";
 import type { AuthUser } from "@/lib/auth/session";
@@ -17,6 +17,7 @@ export function Header({ onMenuOpen, user }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const title = getPageTitle(pathname);
+  const section = getPageSection(pathname);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -25,7 +26,7 @@ export function Header({ onMenuOpen, user }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-18 flex-wrap items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:flex-nowrap sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex min-h-18 flex-wrap items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-[0_1px_0_rgb(15_23_42_/_0.02)] backdrop-blur sm:flex-nowrap sm:px-6 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-3 sm:max-w-48 lg:max-w-56">
         <button
           type="button"
@@ -36,14 +37,14 @@ export function Header({ onMenuOpen, user }: HeaderProps) {
           <Menu className="size-5" aria-hidden="true" />
         </button>
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-slate-500">Genel Bakış /</p>
+          <p className="truncate text-[11px] font-medium uppercase text-slate-400">{section}</p>
           <p className="truncate text-base font-semibold text-slate-950">{title}</p>
         </div>
       </div>
       <div className="order-3 w-full sm:order-none sm:min-w-52 sm:max-w-xl sm:flex-1">
         <GlobalSearch />
       </div>
-      <div className="flex shrink-0 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
+      <div className="flex h-10 shrink-0 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-600" title="Prisma ve SQLite bağlantısı aktif">
         <Database className="size-4 text-blue-700" aria-hidden="true" />
         <span className="hidden sm:inline">Canlı veritabanı</span>
         <span className="sm:hidden">DB</span>
@@ -54,8 +55,8 @@ export function Header({ onMenuOpen, user }: HeaderProps) {
           <span className="hidden max-w-28 truncate font-medium md:inline">{roleLabels[user.role]}</span>
           <ChevronDown className="hidden size-3.5 text-slate-400 transition-transform group-open:rotate-180 md:block" />
         </summary>
-        <div className="absolute right-0 top-12 z-50 w-64 rounded-md border border-slate-200 bg-white p-2 shadow-lg">
-          <div className="border-b border-slate-100 px-3 py-2"><p className="text-sm font-medium text-slate-900">{roleLabels[user.role]}</p><p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p></div>
+        <div className="absolute right-0 top-12 z-50 w-64 rounded-md border border-slate-200 bg-white p-2 shadow-xl shadow-slate-950/10">
+          <div className="border-b border-slate-100 px-3 py-2"><p className="text-[11px] font-medium uppercase text-slate-400">Aktif oturum</p><p className="mt-1 text-sm font-semibold text-slate-900">{roleLabels[user.role]}</p><p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p></div>
           <button type="button" onClick={logout} className="mt-1 flex h-9 w-full items-center gap-2 rounded-md px-3 text-sm text-red-700 hover:bg-red-50"><LogOut className="size-4" />Çıkış yap</button>
         </div>
       </details>
