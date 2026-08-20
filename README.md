@@ -51,6 +51,16 @@ pnpm verify:day1
 - Yurt boş kapasitesi ve doluluk oranı servis katmanında hesaplanır; veritabanında saklanmaz.
 - Görsellerdeki kişi adları ve telefon numaraları projeye aktarılmaz.
 
+## Gelişmiş Analitik
+
+`/analiz` ekranı 1-4 ilçe karşılaştırmasına ek olarak tesis, yurt, etkinlik, spor, personel ve bilgi işlem modülleri için il geneli dağılımlar ve hesaplanan metrikler sunar. Analitik hesaplamalar UI içinde yapılmaz; Prisma kullanan servis katmanından `/api/analytics/overview` ve mevcut ilçe karşılaştırma API'sine aktarılır.
+
+- Gerçek tarihsel snapshot bulunmadığı için trend veya dönemsel artış oranı üretilmez.
+- Grafik ve KPI bağlantıları ilgili filtreli veri modülüne drill-down yapar.
+- `REAL`, `SYNTHETIC` ve karma hesap ayrımı analitik kartlarda ve PDF raporunda gösterilir.
+- Yurt boş kapasitesi/doluluk oranı, etkinlik katılım oranı, sporcu-antrenör oranı ve BT çözüm süresi servis katmanında hesaplanır; veritabanına yazılmaz.
+- Etkinlik kayıtlarında tesis/gençlik merkezi ilişkisi bulunmadığından mekân dağılımı uydurulmaz ve arayüzde kapsam notu gösterilir.
+
 ## Kontroller
 
 ```bash
@@ -59,6 +69,7 @@ pnpm build
 pnpm verify:day1
 pnpm verify:auth
 pnpm verify:import
+pnpm verify:analytics
 ```
 
 `verify:auth` için demo parola ortam değişkenlerinin ve çalışan yerel sunucunun hazır olması gerekir. `verify:import` veri yöneticisi hesabıyla import API'lerini doğrular.
