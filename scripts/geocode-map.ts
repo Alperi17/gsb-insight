@@ -32,7 +32,7 @@ type CachedLocation = {
 };
 
 const DATABASE_PATH = path.resolve("prisma", "dev.db");
-const OUTPUT_PATH = path.resolve("src", "data", "locations", "facility-geocodes.json");
+const OUTPUT_PATH = path.resolve("data", "cache", "facility-geocodes.json");
 const USER_AGENT = "GSB-Insight-Map-Geocoder/1.0 (one-time local cache preparation)";
 const CANAKKALE_BOUNDS = { south: 39.42, north: 40.76, west: 25.55, east: 27.68 };
 const requestDelayMs = 1_100;

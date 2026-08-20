@@ -1,0 +1,116 @@
+{
+  "1": {
+    "latitude": 40.15028,
+    "longitude": 26.41278,
+    "verificationSource": "GSB resmi adresi ve kamuya açık harita kaynakları"
+  },
+  "2": {
+    "latitude": 40.15028,
+    "longitude": 26.41278,
+    "verificationSource": "GSB resmi adresi ve kamuya açık harita kaynakları"
+  },
+  "3": {
+    "latitude": 40.15028,
+    "longitude": 26.41278,
+    "verificationSource": "GSB resmi adresi ve kamuya açık harita kaynakları"
+  },
+  "4": {
+    "latitude": 40.14946,
+    "longitude": 26.41206,
+    "verificationSource": "GSB resmi adresi ve kullanıcı tarafından doğrulanan koordinat"
+  },
+  "5": {
+    "latitude": 40.15028,
+    "longitude": 26.41278,
+    "verificationSource": "GSB resmi adresi ve kamuya açık harita kaynakları"
+  },
+  "6": {
+    "latitude": 40.14946,
+    "longitude": 26.41206,
+    "verificationSource": "GSB resmi adresi ve kullanıcı tarafından doğrulanan koordinat"
+  },
+  "8": {
+    "latitude": 40.1624295,
+    "longitude": 26.412068,
+    "verificationSource": "OpenStreetMap tesis kaydı ve resmi GSB tesis adı/adresi",
+    "sourceUrl": "https://www.openstreetmap.org/way/500400795",
+    "verificationMethod": "Tesis adı, türü, mahalle ve açık adres birlikte eşleştirildi"
+  },
+  "9": {
+    "latitude": 40.1624295,
+    "longitude": 26.412068,
+    "verificationSource": "OpenStreetMap tesis kaydı ve resmi GSB tesis adı/adresi",
+    "sourceUrl": "https://www.openstreetmap.org/way/500400795",
+    "verificationMethod": "Aynı tesise ait mükerrer envanter satırı adres ve tesis adıyla eşleştirildi"
+  },
+  "10": {
+    "latitude": 40.162088,
+    "longitude": 26.4113461,
+    "verificationSource": "OpenStreetMap tesis kaydı ve resmi GSB tesis kaydı",
+    "sourceUrl": "https://www.openstreetmap.org/way/500400794",
+    "verificationMethod": "Tesis adı, mahalle, sokak ve komşu yüzme havuzu konumu birlikte doğrulandı"
+  },
+  "11": {
+    "latitude": 40.162088,
+    "longitude": 26.4113461,
+    "verificationSource": "OpenStreetMap tesis kaydı ve resmi GSB tesis kaydı",
+    "sourceUrl": "https://www.openstreetmap.org/way/500400794",
+    "verificationMethod": "Aynı tesise ait mükerrer envanter satırı adres ve tesis adıyla eşleştirildi"
+  },
+  "14": {
+    "latitude": 40.1552133,
+    "longitude": 26.4113384,
+    "verificationSource": "OpenStreetMap saha ve spor tesisi kayıtları",
+    "sourceUrl": "https://www.openstreetmap.org/way/500400800",
+    "verificationMethod": "Tesis adı varyantı, halı saha türü, mahalle ve açık adres eşleştirildi"
+  },
+  "24": {
+    "latitude": 39.8055161,
+    "longitude": 26.6075241,
+    "verificationSource": "OpenStreetMap stadyum kaydı ve resmi kamu planlama belgesi",
+    "sourceUrl": "https://www.openstreetmap.org/way/208607248",
+    "verificationMethod": "Stadyum adı, ilçe, mahalle ve resmi envanter adresi birlikte eşleştirildi"
+  },
+  "25": {
+    "latitude": 39.8055161,
+    "longitude": 26.6075241,
+    "verificationSource": "OpenStreetMap stadyum kaydı ve resmi kamu planlama belgesi",
+    "sourceUrl": "https://www.openstreetmap.org/way/208607248",
+    "verificationMethod": "Aynı tesise ait mükerrer envanter satırı adres ve tesis adıyla eşleştirildi"
+  },
+  "61": {
+    "latitude": 40.4098058,
+    "longitude": 26.6657429,
+    "verificationSource": "OpenStreetMap spor kompleksi kaydı ve kamu ihale tesis adı",
+    "sourceUrl": "https://www.openstreetmap.org/way/322874812",
+    "verificationMethod": "Mehmetçik tesis adı, ilçe, mahalle ve spor kompleksi ilişkisi doğrulandı"
+  },
+  "70": {
+    "latitude": 40.3627403,
+    "longitude": 26.6915957,
+    "verificationSource": "OpenStreetMap stadyum kaydı",
+    "sourceUrl": "https://www.openstreetmap.org/way/573340509",
+    "verificationMethod": "İlçe, Dalyan yerleşimi, futbol sahası türü ve açık adres birlikte eşleştirildi"
+  },
+  "71": {
+    "latitude": 40.3627403,
+    "longitude": 26.6915957,
+    "verificationSource": "OpenStreetMap stadyum kaydı",
+    "sourceUrl": "https://www.openstreetmap.org/way/573340509",
+    "verificationMethod": "Aynı tesise ait mükerrer envanter satırı adres ve tesis adıyla eşleştirildi"
+  },
+  "72": {
+    "latitude": 40.3627403,
+    "longitude": 26.6915957,
+    "verificationSource": "OpenStreetMap stadyum kaydı",
+    "sourceUrl": "https://www.openstreetmap.org/way/573340509",
+    "verificationMethod": "Aynı tesise ait mükerrer envanter satırı adres ve tesis adıyla eşleştirildi"
+  },
+  "74": {
+    "latitude": 40.3783065,
+    "longitude": 26.716737,
+    "verificationSource": "OpenStreetMap futbol sahası kaydı",
+    "sourceUrl": "https://www.openstreetmap.org/way/573340691",
+    "verificationMethod": "Tesis adı, belde, ilçe ve spor türü doğrudan eşleştirildi"
+  }
+}

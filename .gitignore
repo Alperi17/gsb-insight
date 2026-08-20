@@ -42,6 +42,22 @@ yarn-error.log*
 /src/generated/prisma
 /.codex-dev.*.log
 
+# private source data and local geocoding cache
+/data/raw/
+/data/cache/
+
+# generated local artifacts
+/tmp/
+/output/
+*.pdf
+*.csv
+
+# local editor and OS metadata
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
 # vercel
 .vercel
 

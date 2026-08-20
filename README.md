@@ -2,7 +2,7 @@
 
 Çanakkale Gençlik ve Spor İl Müdürlüğü verilerini görüntüleme, filtreleme ve analiz etme amaçlı Next.js MVP projesi.
 
-GSB Insight, Çanakkale GSB İl Müdürlüğü staj sürecinde geliştirilen bir kurumsal veri analiz ve raporlama prototipidir.
+Bu proje Çanakkale GSB İl Müdürlüğü staj sürecinde geliştirilmiş bir kurumsal veri analiz ve raporlama prototipidir. Uygulamadaki bazı veri setleri demonstrasyon amacıyla sentetik olarak oluşturulmuştur.
 
 ## Teknoloji
 
@@ -37,6 +37,17 @@ Demo kullanıcılar kaynak kodda parola taşımaz. Yerel `.env` dosyasında `DEM
 
 Parolalar salt içeren `scrypt` hashleri olarak saklanır. Girişte üretilen rastgele oturum anahtarının yalnızca SHA-256 özeti veritabanına yazılır; ham anahtar `HttpOnly`, `SameSite=Lax` ve üretimde `Secure` çerezde tutulur. Yetkilendirme proxy, sayfa veri erişim katmanı ve API Route Handler katmanlarında doğrulanır.
 
+## Environment Variables
+
+`.env` dosyaları Git tarafından takip edilmez. Yerel geliştirme için `.env.example` kopyalanarak aşağıdaki değerler güvenli biçimde tanımlanır:
+
+- `DATABASE_URL`: Yerel SQLite bağlantısı.
+- `DEMO_VIEWER_PASSWORD`: Geliştirme ortamındaki viewer hesabının parolası.
+- `DEMO_MANAGER_PASSWORD`: Geliştirme ortamındaki data manager hesabının parolası.
+- `AUTH_SESSION_TTL_HOURS`: Oturum süresi; varsayılan değer 8 saattir.
+
+Gerçek parola veya secret değerleri kaynak koda ve README'ye yazılmaz.
+
 ## Veri Komutları
 
 ```bash
@@ -44,7 +55,7 @@ pnpm data:import:facilities
 pnpm verify:day1
 ```
 
-`data:import:facilities`, `data/raw/Tesisler.xlsx` dosyasındaki 80 tesis kaydını içeri aktarır. Seed komutu tüm MVP veri gruplarını deterministik biçimde yeniden oluşturur.
+`data:import:facilities`, yerel `data/raw/Tesisler.xlsx` dosyasındaki 80 tesis kaydını içeri aktarır. Bu gerçek kaynak Excel güvenlik nedeniyle repository'ye dahil edilmez; komutu çalıştıracak yetkili geliştirici dosyayı kendi yerel ortamında bu konuma yerleştirmelidir. Seed komutu tüm MVP veri gruplarını deterministik biçimde yeniden oluşturur.
 
 ## Veri Kökeni
 
@@ -52,6 +63,7 @@ pnpm verify:day1
 - Yurt doluluk snapshot'ları ve eksik MVP grupları `isSynthetic: true` taşır.
 - Yurt boş kapasitesi ve doluluk oranı servis katmanında hesaplanır; veritabanında saklanmaz.
 - Görsellerdeki kişi adları ve telefon numaraları projeye aktarılmaz.
+- Gerçek kaynak çalışma dosyaları, yerel SQLite veritabanı ve ham geocoding cache'i GitHub yayın kapsamı dışında tutulur.
 
 ## Gelişmiş Analitik
 
@@ -72,6 +84,7 @@ pnpm verify:day1
 - İlçe merkezi de bulunamazsa kayıt `NONE / UNKNOWN` durumuyla listelenir ve haritaya marker eklenmez.
 - Marker koordinatlarına rastgele veya görsel amaçlı sapma eklenmez; aynı merkezdeki kayıtlar tür bazında gruplanır.
 - Uygulama çalışma zamanında geocoding isteği yapmaz. `pnpm geocode:map`, yalnızca veri sahibinin açık dış servis aktarım onayıyla, tek seferlik ve saniyede bir isteğin altında çalışan cache hazırlığı içindir.
+- Ham geocoding sonuçları `data/cache/` altında yerel tutulur. Uygulamanın kullandığı 18 doğrulanmış kamu koordinatı yalnızca temizlenmiş `src/data/locations/verified-facility-locations.json` envanterinde saklanır.
 - OpenStreetMap atfı haritada görünür tutulur; toplu tile indirme, offline tile cache ve prefetch yapılmaz. Production kullanımında [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/) ve geocoding hazırlığında [Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/) izlenmelidir. OSM topluluk tile servisi SLA sağlamaz; yüksek trafik için uygun bir production provider veya self-hosted tile katmanı seçilmelidir.
 
 ## Kontroller

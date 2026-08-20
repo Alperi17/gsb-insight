@@ -2,23 +2,22 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { DormitoryGender } from "@/generated/prisma/enums";
-import facilityGeocodes from "@/data/locations/facility-geocodes.json";
 import { districtCenters } from "@/data/locations/district-centers";
+import verifiedFacilityLocations from "@/data/locations/verified-facility-locations.json";
 import { prisma } from "@/lib/db";
 import { deduplicateSelectOptions } from "@/lib/modules/options";
 import { firstParam, type SearchParamRecord } from "@/lib/modules/query";
 import type { LocationAccuracy, LocationSource, MapEntityType, MapMarker, MapQuery, MapResponse } from "@/lib/map/types";
 
-type CachedGeocode = {
+type VerifiedFacilityLocation = {
   latitude: number;
   longitude: number;
-  displayName: string;
   verificationSource?: string;
   sourceUrl?: string;
   verificationMethod?: string;
 };
 
-const geocodeCache = facilityGeocodes as Record<string, CachedGeocode | null>;
+const facilityLocations = verifiedFacilityLocations as Record<string, VerifiedFacilityLocation>;
 const genderLabels: Record<DormitoryGender, string> = { KIZ: "Kız", ERKEK: "Erkek", KARMA: "Karma" };
 const entityTypes = [
   { value: "facility", label: "Spor tesisleri" },
@@ -39,7 +38,7 @@ export function parseMapQuery(params: SearchParamRecord): MapQuery {
   };
 }
 
-function resolveLocation(district: string, cached?: CachedGeocode): {
+function resolveLocation(district: string, verified?: VerifiedFacilityLocation): {
   latitude: number | null;
   longitude: number | null;
   locationSource: LocationSource;
@@ -49,15 +48,15 @@ function resolveLocation(district: string, cached?: CachedGeocode): {
   locationSourceUrl: string | null;
   verificationMethod: string;
 } {
-  if (cached) return {
-    latitude: cached.latitude,
-    longitude: cached.longitude,
+  if (verified) return {
+    latitude: verified.latitude,
+    longitude: verified.longitude,
     locationSource: "ADDRESS_GEOCODED",
     locationAccuracy: "exact",
     locationLabel: "Gerçek konum",
-    locationDetail: cached.verificationSource ?? "Adres eşleşmesinden doğrulanan koordinat",
-    locationSourceUrl: cached.sourceUrl ?? null,
-    verificationMethod: cached.verificationMethod ?? "Adres ve tesis bilgileri kamuya açık kaynaklarla doğrulandı",
+    locationDetail: verified.verificationSource ?? "Adres eşleşmesinden doğrulanan koordinat",
+    locationSourceUrl: verified.sourceUrl ?? null,
+    verificationMethod: verified.verificationMethod ?? "Adres ve tesis bilgileri kamuya açık kaynaklarla doğrulandı",
   };
   const center = districtCenters[district];
   if (center) return {
@@ -150,7 +149,7 @@ export async function getMapData(query: MapQuery): Promise<MapResponse> {
       category: facility.facilityType,
       address: facility.address,
       dataSource: facility.source,
-      ...resolveLocation(facility.district, geocodeCache[String(facility.sequenceNumber)] ?? undefined),
+      ...resolveLocation(facility.district, facilityLocations[String(facility.sequenceNumber)]),
       isSynthetic: facility.isSynthetic,
       detailHref: `/tesisler/${facility.id}`,
       facts: [
