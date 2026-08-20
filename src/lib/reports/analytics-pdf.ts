@@ -44,7 +44,7 @@ function sectionTitle(doc: PdfDoc, number: string, title: string, description?: 
 function provenanceLabel(provenance: AnalyticsProvenance) {
   if (provenance === "real") return "GERÇEK";
   if (provenance === "synthetic") return "SENTETİK";
-  if (provenance === "mixed") return "GERÇEK + HESAPLANAN";
+  if (provenance === "mixed") return "GERÇEK + SENTETİK";
   return "İLÇE KIRILIMI YOK";
 }
 

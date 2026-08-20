@@ -26,11 +26,11 @@ export type ComparisonSection = {
 };
 
 export type AnalyticsCharts = {
-  facilities: Array<{ district: string; total: number }>;
-  dormitories: Array<{ district: string; capacity: number; currentOccupancy: number }>;
-  events: Array<{ district: string; participants: number }>;
-  sportBranches: Array<{ district: string; diversity: number; coaches: number }>;
-  personnel: Array<{ district: string; total: number }>;
+  facilities: Array<{ district: string; total: number; href: string }>;
+  dormitories: Array<{ district: string; capacity: number; currentOccupancy: number; href: string }>;
+  events: Array<{ district: string; participants: number; href: string }>;
+  sportBranches: Array<{ district: string; diversity: number; coaches: number; href: string }>;
+  personnel: Array<{ district: string; total: number; href: string }>;
 };
 
 export type AnalyticsInsight = {
