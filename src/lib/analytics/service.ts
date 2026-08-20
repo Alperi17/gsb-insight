@@ -2,6 +2,7 @@ import "server-only";
 
 import { TicketStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
+import { buildSyntheticSupportBreakdown, SUPPORT_BREAKDOWN_SEED } from "@/lib/analytics/support-breakdown";
 import type {
   AnalyticsFormat,
   AnalyticsDataSource,
@@ -84,7 +85,7 @@ export async function getDistrictAnalytics(rawDistricts?: string): Promise<Distr
     prisma.youthCenter.findMany({ where: { district: districtFilter }, select: { district: true, capacity: true, activityCount: true, participantCount: true, source: true } }),
     prisma.sportBranchMetric.findMany({ where: { facility: { district: districtFilter } }, select: { athleteCount: true, sportBranch: { select: { id: true, coachCount: true, source: true } }, facility: { select: { district: true } } } }),
     prisma.personnelStat.findMany({ where: { district: districtFilter }, select: { district: true, employeeCount: true, source: true } }),
-    prisma.supportTicket.findMany({ select: { status: true, openedAt: true, resolvedAt: true, source: true } }),
+    prisma.supportTicket.findMany({ select: { code: true, status: true, openedAt: true, resolvedAt: true, source: true } }),
   ]);
 
   const districts = selectedDistricts.map<DistrictMetrics>((district) => {
@@ -109,6 +110,9 @@ export async function getDistrictAnalytics(rawDistricts?: string): Promise<Distr
     };
   });
 
+  const supportDistrictBreakdown = buildSyntheticSupportBreakdown(supportTickets);
+  const selectedSupportBreakdown = supportDistrictBreakdown.filter((item) => selectedDistricts.includes(item.district));
+  const supportByDistrict = new Map(selectedSupportBreakdown.map((item) => [item.district, item]));
   const comparisonSections: ComparisonSection[] = [
     { key: "facilities", label: "Spor Tesisleri", metrics: [metric("facilityTotal", "Toplam tesis", "number", "real", districts, (item) => item.facilities.total), metric("facilityDiversity", "Tesis türü çeşitliliği", "number", "real", districts, (item) => item.facilities.typeDiversity)] },
     { key: "dormitories", label: "Yurtlar", metrics: [metric("dormTotal", "Toplam yurt", "number", "real", districts, (item) => item.dormitories.total), metric("dormCapacity", "Toplam kapasite", "number", "real", districts, (item) => item.dormitories.capacity), metric("dormOccupancy", "Güncel doluluk", "number", "mixed", districts, (item) => item.dormitories.currentOccupancy), metric("dormRate", "Ortalama doluluk oranı", "percent", "mixed", districts, (item) => item.dormitories.averageOccupancyRate)] },
@@ -116,7 +120,7 @@ export async function getDistrictAnalytics(rawDistricts?: string): Promise<Distr
     { key: "youth", label: "Gençlik Merkezleri", metrics: [metric("youthTotal", "Merkez sayısı", "number", "synthetic", districts, (item) => item.youthCenters.total), metric("youthCapacity", "Toplam kapasite", "number", "synthetic", districts, (item) => item.youthCenters.capacity), metric("youthActivities", "Toplam faaliyet", "number", "synthetic", districts, (item) => item.youthCenters.activities), metric("youthParticipants", "Toplam katılımcı", "number", "synthetic", districts, (item) => item.youthCenters.participants)] },
     { key: "sports", label: "Spor Branşları", metrics: [metric("branchDiversity", "Branş çeşitliliği", "number", "mixed", districts, (item) => item.sportBranches.diversity), metric("coaches", "Toplam antrenör", "number", "mixed", districts, (item) => item.sportBranches.coaches), metric("athletes", "Toplam sporcu", "number", "synthetic", districts, (item) => item.sportBranches.athletes)] },
     { key: "personnel", label: "Personel", metrics: [metric("personnelTotal", "Toplam personel", "number", "synthetic", districts, (item) => item.personnel.total)] },
-    { key: "support", label: "Bilgi İşlem", metrics: [metric("ticketTotal", "Toplam destek talebi", "number", "unavailable", districts, () => null), metric("ticketOpen", "Açık talep", "number", "unavailable", districts, () => null), metric("ticketCompleted", "Tamamlanan talep", "number", "unavailable", districts, () => null), metric("resolution", "Ortalama çözüm süresi", "hours", "unavailable", districts, () => null)] },
+    { key: "support", label: "Bilgi İşlem - Sentetik Analiz", metrics: [metric("ticketTotal", "Toplam destek talebi", "number", "synthetic", districts, (item) => supportByDistrict.get(item.district)?.total ?? 0), metric("ticketOpen", "Açık talep", "number", "synthetic", districts, (item) => supportByDistrict.get(item.district)?.open ?? 0), metric("ticketCompleted", "Tamamlanan talep", "number", "synthetic", districts, (item) => supportByDistrict.get(item.district)?.completed ?? 0), metric("resolution", "Ortalama çözüm süresi", "hours", "synthetic", districts, (item) => supportByDistrict.get(item.district)?.averageResolutionHours ?? null)] },
   ];
 
   const resolvedTickets = supportTickets.filter((item) => item.resolvedAt);
@@ -143,7 +147,7 @@ export async function getDistrictAnalytics(rawDistricts?: string): Promise<Distr
     { key: "youth", label: "Gençlik merkezleri", sources: uniqueSources(youthCenters), provenance: "synthetic", note: "Merkez metrikleri geliştirme ve demo amacıyla deterministik üretilmiştir." },
     { key: "sports", label: "Spor branşları", sources: uniqueSources(branchMetrics.map((item) => item.sportBranch)), provenance: "mixed", note: "Branşlar ve anonim antrenör toplamları gerçek; sporcu kırılımları sentetiktir." },
     { key: "personnel", label: "Personel", sources: uniqueSources(personnel), provenance: "synthetic", note: "Yalnızca toplulaştırılmış deterministik sentetik personel istatistikleri kullanılır." },
-    { key: "support", label: "Bilgi işlem talepleri", sources: uniqueSources(supportTickets), provenance: "synthetic", note: "Talepler ilçe alanı içermediğinden yalnızca il geneli toplam olarak sunulur." },
+    { key: "support", label: "Bilgi işlem talepleri", sources: uniqueSources(supportTickets), provenance: "synthetic", note: "Mevcut kayıtlar sentetiktir; ilçe alanı bulunmadığından analiz kırılımı ayrıca deterministik olarak üretilir." },
   ];
 
   return {
@@ -160,8 +164,12 @@ export async function getDistrictAnalytics(rawDistricts?: string): Promise<Distr
     },
     insights: buildInsights(districts),
     supportTickets: {
-      districtBreakdownAvailable: false,
-      reason: "Destek kayıtlarında ilçe alanı bulunmadığı için talepler seçilen ilçelere dağıtılmamıştır.",
+      districtBreakdownAvailable: true,
+      reason: "Gerçek destek kayıtlarında ilçe bilgisi bulunmadığından ilçe dağılımı analiz amacıyla deterministik olarak oluşturulmuştur.",
+      generationSeed: SUPPORT_BREAKDOWN_SEED,
+      syntheticDistrictTotal: supportDistrictBreakdown.reduce((sum, item) => sum + item.total, 0),
+      districtBreakdown: supportDistrictBreakdown,
+      selectedDistrictBreakdown: selectedSupportBreakdown,
       provinceTotals: {
         total: supportTickets.length,
         open: supportTickets.filter((item) => item.status === TicketStatus.ACIK || item.status === TicketStatus.ISLEMDE).length,

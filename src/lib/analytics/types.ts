@@ -40,8 +40,26 @@ export type AnalyticsInsight = {
 };
 
 export type SupportTicketCoverage = {
-  districtBreakdownAvailable: false;
+  districtBreakdownAvailable: true;
   reason: string;
+  generationSeed: string;
+  syntheticDistrictTotal: number;
+  districtBreakdown: Array<{
+    district: string;
+    total: number;
+    open: number;
+    completed: number;
+    averageResolutionHours: number | null;
+    isSynthetic: true;
+  }>;
+  selectedDistrictBreakdown: Array<{
+    district: string;
+    total: number;
+    open: number;
+    completed: number;
+    averageResolutionHours: number | null;
+    isSynthetic: true;
+  }>;
   provinceTotals: {
     total: number;
     open: number;

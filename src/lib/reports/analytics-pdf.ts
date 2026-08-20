@@ -220,14 +220,14 @@ export async function createAnalyticsPdf(analytics: DistrictAnalyticsResponse) {
     doc.font("Noto-Semibold").fontSize(18).fillColor(COLORS.ink).text(analytics.selectedDistricts.join("  •  "), PAGE.margin, 319, { width: PAGE.width - PAGE.margin * 2, lineGap: 6 });
     doc.roundedRect(PAGE.margin, 430, PAGE.width - PAGE.margin * 2, 105, 5).fill(COLORS.pale);
     doc.font("Noto-Semibold").fontSize(10).fillColor(COLORS.ink).text("Rapor kapsamı", PAGE.margin + 18, 450);
-    doc.font("Noto-Regular").fontSize(9).fillColor(COLORS.muted).text("Bu rapor, seçilen ilçelerin mevcut GSB Insight analiz servisi tarafından üretilen KPI, karşılaştırma, grafik ve deterministik bulgularını içerir. Bilgi işlem talepleri ilçe alanı içermediği için yalnızca il geneli olarak gösterilir.", PAGE.margin + 18, 472, { width: PAGE.width - PAGE.margin * 2 - 36, lineGap: 4 });
+    doc.font("Noto-Regular").fontSize(9).fillColor(COLORS.muted).text("Bu rapor, seçilen ilçelerin mevcut GSB Insight analiz servisi tarafından üretilen KPI, karşılaştırma, grafik ve deterministik bulgularını içerir. Bilgi işlem ilçe kırılımı sentetik analiz verisi olarak açıkça etiketlenir.", PAGE.margin + 18, 472, { width: PAGE.width - PAGE.margin * 2 - 36, lineGap: 4 });
     doc.font("Noto-Semibold").fontSize(8).fillColor(COLORS.blue).text("KURUMSAL VERİ ANALİZİ", PAGE.margin, 690);
     doc.font("Noto-Regular").fontSize(8).fillColor(COLORS.muted).text("Gerçek kayıtlar + deterministik sentetik demo verileri + hesaplanan metrikler", PAGE.margin, 707);
 
     doc.addPage();
     sectionTitle(doc, "01", "Genel Özet", "KPI değerleri seçilen ilçeler için analiz servisinden alınmıştır. Bilgi işlem talebi il geneli kapsamındadır.");
     drawKpis(doc, analytics);
-    sectionTitle(doc, "02", "İlçe Karşılaştırma Tablosu", "İlçe kırılımı bulunmayan bilgi işlem metrikleri çizgi ile gösterilir.");
+    sectionTitle(doc, "02", "İlçe Karşılaştırma Tablosu", "Bilgi işlem ilçe metrikleri deterministik sentetik analiz verisidir.");
     drawComparisonTable(doc, analytics);
 
     doc.addPage();
@@ -241,9 +241,16 @@ export async function createAnalyticsPdf(analytics: DistrictAnalyticsResponse) {
     sectionTitle(doc, "04", "Öne Çıkan Bulgular", "Bulgular mevcut analiz servisinin deterministik karşılaştırma kurallarından alınmıştır.");
     drawInsights(doc, analytics);
     doc.moveDown(0.5);
-    sectionTitle(doc, "05", "Bilgi İşlem Verisi", "İlçe bazlı olmayan destek kayıtları yalnızca il geneli kapsamıyla sunulur.");
-    doc.font("Noto-Regular").fontSize(8.5).fillColor(COLORS.ink).text(analytics.supportTickets.reason, { lineGap: 3 });
-    doc.moveDown(0.5).font("Noto-Semibold").fontSize(8).fillColor(COLORS.red).text(`İl geneli: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.total, "number")} talep | Açık: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.open, "number")} | Tamamlanan: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.completed, "number")} | Ortalama çözüm: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.averageResolutionHours, "hours")}`);
+    sectionTitle(doc, "05", "Bilgi İşlem Verisi", "Mevcut il geneli kayıtları ile sentetik ilçe analizi ayrı kapsamlarla sunulur.");
+    doc.font("Noto-Semibold").fontSize(7).fillColor(COLORS.amber).text("[SENTETİK ANALİZ VERİSİ]");
+    doc.moveDown(0.35).font("Noto-Regular").fontSize(8.5).fillColor(COLORS.ink).text("Gerçek BT destek kayıtlarında ilçe bilgisi bulunmadığından, ilçe karşılaştırması için deterministik sentetik dağılım kullanılmıştır.", { lineGap: 3 });
+    doc.moveDown(0.5).font("Noto-Semibold").fontSize(8).fillColor(COLORS.red).text(`Mevcut il geneli: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.total, "number")} talep | Açık: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.open, "number")} | Tamamlanan: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.completed, "number")} | Ortalama çözüm: ${formatAnalyticsValue(analytics.supportTickets.provinceTotals.averageResolutionHours, "hours")}`);
+    doc.moveDown(0.7).font("Noto-Semibold").fontSize(7.5).fillColor(COLORS.ink).text("Seçilen ilçelerin sentetik dağılımı");
+    doc.moveDown(0.35);
+    analytics.supportTickets.selectedDistrictBreakdown.forEach((item) => {
+      doc.font("Noto-Regular").fontSize(7.5).fillColor(COLORS.ink).text(`${item.district}: ${formatAnalyticsValue(item.total, "number")} talep (açık ${formatAnalyticsValue(item.open, "number")}, tamamlanan ${formatAnalyticsValue(item.completed, "number")})`, { lineGap: 2 });
+    });
+    doc.moveDown(0.35).font("Noto-Regular").fontSize(7).fillColor(COLORS.muted).text(`Tüm ilçelerin sentetik dağılım toplamı: ${formatAnalyticsValue(analytics.supportTickets.syntheticDistrictTotal, "number")} | Seed: ${analytics.supportTickets.generationSeed}`);
     doc.addPage();
     sectionTitle(doc, "06", "Veri Kaynağı ve Veri Kalitesi");
     drawDataSources(doc, analytics);
