@@ -1,5 +1,6 @@
 import { ChartPanel } from "@/components/dashboard/chart-panel";
 import { ArrowUpRight } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DataTable, type DataTableColumn } from "@/components/modules/data-table";
 import { FilterBar } from "@/components/modules/filter-bar";
@@ -10,6 +11,8 @@ import { getDormitories, parseDormitoryQuery } from "@/lib/dormitories/service";
 import type { DormitoryRow } from "@/lib/dormitories/types";
 import type { SearchParamRecord } from "@/lib/modules/query";
 import { createReturnPath, queryString } from "@/lib/modules/query";
+
+export const metadata: Metadata = { title: "Yurt İstatistikleri" };
 
 export const dynamic = "force-dynamic";
 const number = new Intl.NumberFormat("tr-TR");

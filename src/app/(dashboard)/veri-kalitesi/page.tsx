@@ -1,10 +1,13 @@
 import { Calculator, Database, Layers3, ShieldCheck, TestTube2 } from "lucide-react";
+import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { DataQualityTable } from "@/components/data-quality/data-quality-table";
 import { DataSourceBadge } from "@/components/data-quality/data-source-badge";
 import { SyntheticDataNotice } from "@/components/data-quality/synthetic-data-notice";
 import { getDataQuality } from "@/lib/data-quality/service";
+
+export const metadata: Metadata = { title: "Veri Kalitesi Merkezi" };
 
 const number = new Intl.NumberFormat("tr-TR");
 

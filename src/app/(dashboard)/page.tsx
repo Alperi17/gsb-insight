@@ -1,10 +1,12 @@
 import { CircleCheck } from "lucide-react";
+import type { Metadata } from "next";
 
 import { DashboardCharts } from "@/components/dashboard/dashboard-charts";
 import { KpiGrid } from "@/components/dashboard/kpi-grid";
 import { getDashboardData } from "@/lib/dashboard/service";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Dashboard" };
 
 const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "medium",

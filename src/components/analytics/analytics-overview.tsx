@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { ProvenanceBadge } from "@/components/analytics/provenance-badge";
+import { useThemeMode } from "@/components/theme/theme-toggle";
 import type { AnalyticsOverview, OverviewChartItem, OverviewValue } from "@/lib/analytics/overview-types";
 
 type TabKey = "facilities" | "dormitories" | "events" | "sports" | "personnel" | "support";
@@ -21,7 +22,6 @@ const tabs: Array<{ key: TabKey; label: string }> = [
 ];
 
 const formatter = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
-const tooltipStyle = { border: "1px solid #e2e8f0", borderRadius: 6, boxShadow: "0 8px 24px rgb(15 23 42 / 0.08)", fontSize: 12 };
 
 function formatMetric(metric: OverviewValue) {
   if (metric.format === "percent") return `%${formatter.format(metric.value)}`;
@@ -44,6 +44,10 @@ function MetricGrid({ metrics }: { metrics: OverviewValue[] }) {
 
 function OverviewBarChart({ data, valueLabel, secondaryLabel, color = "#2563eb", height = 300 }: { data: OverviewChartItem[]; valueLabel: string; secondaryLabel?: string; color?: string; height?: number }) {
   const router = useRouter();
+  const dark = useThemeMode() === "dark";
+  const grid = dark ? "#334155" : "#e2e8f0";
+  const tick = dark ? "#cbd5e1" : "#64748b";
+  const tooltipStyle = { backgroundColor: dark ? "#111a2b" : "#ffffff", color: dark ? "#e2e8f0" : "#0f172a", border: `1px solid ${grid}`, borderRadius: 6, fontSize: 12 };
   function openDetail(entry: unknown) {
     const candidate = entry as OverviewChartItem & { payload?: OverviewChartItem };
     const item = candidate.payload ?? candidate;
@@ -53,11 +57,11 @@ function OverviewBarChart({ data, valueLabel, secondaryLabel, color = "#2563eb",
     <div className="min-w-0" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 18, bottom: 4, left: 4 }}>
-          <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" horizontal={false} />
-          <XAxis type="number" allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-          <YAxis dataKey="name" type="category" width={112} tick={{ fill: "#475569", fontSize: 11 }} tickFormatter={(value) => String(value).length > 18 ? `${String(value).slice(0, 17)}…` : String(value)} axisLine={false} tickLine={false} />
+          <CartesianGrid stroke={grid} strokeDasharray="3 3" horizontal={false} />
+          <XAxis type="number" allowDecimals={false} tick={{ fill: tick, fontSize: 11 }} axisLine={false} tickLine={false} />
+          <YAxis dataKey="name" type="category" width={112} tick={{ fill: tick, fontSize: 11 }} tickFormatter={(value) => String(value).length > 18 ? `${String(value).slice(0, 17)}…` : String(value)} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={tooltipStyle} formatter={(value, name) => [formatter.format(Number(value)), String(name)]} />
-          {secondaryLabel ? <Legend iconType="circle" iconSize={8} wrapperStyle={{ color: "#475569", fontSize: 12 }} /> : null}
+          {secondaryLabel ? <Legend iconType="circle" iconSize={8} wrapperStyle={{ color: tick, fontSize: 12 }} /> : null}
           <Bar dataKey="value" name={valueLabel} fill={color} radius={[0, 3, 3, 0]} maxBarSize={20} cursor={data.some((item) => item.href) ? "pointer" : "default"} onClick={openDetail} />
           {secondaryLabel ? <Bar dataKey="secondaryValue" name={secondaryLabel} fill="#0f766e" radius={[0, 3, 3, 0]} maxBarSize={20} cursor="pointer" onClick={openDetail} /> : null}
         </BarChart>

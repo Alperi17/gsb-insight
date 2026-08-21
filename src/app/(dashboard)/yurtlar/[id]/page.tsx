@@ -1,4 +1,5 @@
 import { BedDouble, BedSingle, Gauge } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { DetailField } from "@/components/details/detail-field";
@@ -11,6 +12,7 @@ import type { SearchParamRecord } from "@/lib/modules/query";
 import { safeReturnPath } from "@/lib/modules/query";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Yurt Detayı" };
 
 const numberFormatter = new Intl.NumberFormat("tr-TR");
 const dateFormatter = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" });

@@ -1,6 +1,9 @@
 import { CircleCheck, Lightbulb } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+
+export const metadata: Metadata = { title: "İlçe Analiz Merkezi" };
 
 import { AnalyticsCharts } from "@/components/analytics/analytics-charts";
 import { AnalyticsOverviewPanel } from "@/components/analytics/analytics-overview";

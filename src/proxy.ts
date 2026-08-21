@@ -5,7 +5,7 @@ import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 import { hashSessionToken } from "@/lib/auth/token";
 import { prisma } from "@/lib/prisma";
 
-const publicPaths = new Set(["/login", "/forbidden", "/api/auth/login", "/api/auth/logout"]);
+const publicPaths = new Set(["/login", "/forbidden", "/hakkinda", "/gizlilik", "/api/auth/login", "/api/auth/logout"]);
 
 function unauthenticatedResponse(request: NextRequest) {
   const pathname = request.nextUrl.pathname;

@@ -1,4 +1,5 @@
 import { UsersRound } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -11,6 +12,7 @@ import type { SearchParamRecord } from "@/lib/modules/query";
 import { safeReturnPath } from "@/lib/modules/query";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Tesis Detayı" };
 
 const dateFormatter = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" });
 const numberFormatter = new Intl.NumberFormat("tr-TR");

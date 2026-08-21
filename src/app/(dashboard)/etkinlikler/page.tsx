@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { ChartPanel } from "@/components/dashboard/chart-panel";
 import { DataBadge } from "@/components/modules/data-badge";
 import { DataTable, type DataTableColumn } from "@/components/modules/data-table";
@@ -10,6 +12,7 @@ import type { SearchParamRecord } from "@/lib/modules/query";
 import { queryString } from "@/lib/modules/query";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Etkinlikler" };
 const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" });
 const number = new Intl.NumberFormat("tr-TR");
 const columns: DataTableColumn<EventRow>[] = [

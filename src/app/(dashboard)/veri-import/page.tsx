@@ -1,9 +1,12 @@
 import { connection } from "next/server";
+import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 
 import { ImportCenter } from "@/components/import-center/import-center";
 import { getImportDefinitions, getImportHistory } from "@/lib/import-center/service";
 import { verifySession } from "@/lib/auth/dal";
+
+export const metadata: Metadata = { title: "Veri Import Merkezi" };
 
 export default async function DataImportPage() {
   const user = await verifySession();
